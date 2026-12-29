@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Águas do Rio | SAC v42</title>
+<link rel="icon" type="image/svg+xml" href="icone-dre.svg?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="icone-dre-32.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="icone-dre-180.png?v=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="lib/jszip.min.js"></script>
+<style>
+:root { --navy:#102840; --blue:#176b9c; --cyan:#16a5b8; --ink:#1f2d3d; --muted:#64748b; --line:#dbe4ec; --bg:#f3f6f9;
+        --marinho:#1A2740; --azul:#394D73; --azul-claro:#49668C; --tint:#e7f0f6; --zebra:#f7fafc;
+        --laranja:#E8710A; --laranja-texto:#C2560C;
+        --fonte:'IBM Plex Sans','Segoe UI',Arial,sans-serif; --fonte-cond:'IBM Plex Sans Condensed','Segoe UI',Arial,sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--fonte); font-size:14px; font-variant-numeric:tabular-nums; }
+.oculto { display:none !important; }
+.acc { padding-top:4px; padding-bottom:10px; }
+.acc > summary { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; list-style:none; font-size:14px; font-weight:600; color:var(--marinho); }
+.acc > summary::-webkit-details-marker { display:none; }
+.acc > summary::before { content:'▸'; display:inline-block; width:14px; color:var(--azul-claro); }
+.acc[open] > summary::before { content:'▾'; }
+.acc > summary:focus-visible { outline:2px solid var(--azul-claro); outline-offset:2px; border-radius:6px; }
+.top { background:linear-gradient(120deg, var(--navy), #174f70); color:#fff; padding:8px 14px 8px 20px; }
+.top-linha { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:8px 14px; }
+.eyebrow { color:#9fe1e7; font-size:10px; letter-spacing:1.2px; font-weight:700; text-transform:uppercase; }
+.versao { margin-left:6px; padding:0 7px; border-radius:99px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); font-size:9.5px; font-weight:800; color:#fff; text-transform:none; letter-spacing:.6px; }
+.top h1 { margin:0; font-size:14px; font-weight:600; white-space:nowrap; text-wrap:balance; }
+.filtros, .ferramentas { display:flex; gap:6px; align-items:center; }
+.fsel { display:flex; align-items:center; gap:6px; font-size:9px; font-weight:750; text-transform:uppercase; letter-spacing:.2px; color:#c8d6e5; transition:opacity .15s; }
+.fsel select { max-width:102px; text-overflow:ellipsis; border:1px solid rgba(255,255,255,.35); border-radius:8px; background:rgba(255,255,255,.1); color:#fff; padding:5px 6px; font:inherit; font-size:12px; font-weight:400; text-transform:none; letter-spacing:0; }
+.fsel select option { color:#111; }
+.ms { position:relative; }
+.ms-btn { display:flex; align-items:center; gap:6px; min-height:32px; max-width:180px; border:1px solid rgba(255,255,255,.35); border-radius:8px; background:rgba(255,255,255,.1); color:#fff; padding:5px 8px; font:400 12px var(--fonte); text-transform:none; letter-spacing:0; cursor:pointer; transition:background-color .12s; }
+.ms-btn:hover { background:rgba(255,255,255,.18); }
+.ms-btn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ms-btn::after { content:''; flex:none; margin-left:auto; width:6px; height:6px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:translateY(-2px) rotate(45deg); }
+.fsel.claro .ms-btn { max-width:280px; min-height:40px; border-color:var(--line); background:#fff; color:var(--marinho); font-size:13px; padding:6px 10px; }
+.fsel.claro .ms-btn:hover { background:var(--zebra); }
+.ms-pop { position:absolute; top:calc(100% + 4px); left:0; z-index:60; width:260px; background:#fff; color:var(--ink); border-radius:10px; box-shadow:0 8px 28px rgba(17,42,66,.22); padding:6px; text-transform:none; letter-spacing:0; font-size:13px; font-weight:400; }
+.ms-pop input[type=search] { width:100%; min-height:34px; margin-bottom:4px; padding:0 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+.ms-lista { max-height:300px; overflow:auto; }
+.ms-op { display:flex; align-items:center; gap:8px; min-height:34px; padding:0 8px; border-radius:6px; cursor:pointer; }
+.ms-op:hover { background:var(--tint); }
+.ms-op input { width:16px; height:16px; margin:0; accent-color:var(--azul); }
+.ms-todos { font-weight:600; color:var(--marinho); border-bottom:1px solid var(--line); border-radius:6px 6px 0 0; margin-bottom:2px; }
+@media (max-width:900px) { .ms-btn { min-height:44px; } .ms-op { min-height:44px; } }
+.fsel.claro { color:var(--marinho); font-size:11px; margin-top:4px; }
+.fsel.claro select { max-width:260px; min-height:40px; border:1px solid var(--line); background:#fff; color:var(--marinho); font-size:13px; padding:6px 10px; }
+.btn-top { display:inline-flex; align-items:center; padding:5px 8px; border-radius:8px; font:inherit; font-size:12px; cursor:pointer; background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.3); text-decoration:none; white-space:nowrap; }
+.btn-top:hover { background:rgba(255,255,255,.22); }
+.btn-top[hidden] { display:none; }
+.btn-top:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.fonte-status { margin-top:4px; font-size:11.5px; color:#bfe0eb; min-height:16px; }
+.barra { height:8px; margin-top:4px; border-radius:4px; background:rgba(255,255,255,.14); overflow:hidden; }
+.barra-fill { height:100%; width:0; background:linear-gradient(90deg, #16a5b8, #7ee0bc); transition:width .3s; }
+.barra.parada { display:none; }
+.tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:700; }
+.tag.ok { background:#dcfce7; color:#166534; }
+.tag.aviso { background:#ffedd5; color:#9a3412; }
+.tag.erro { background:#ffedd5; color:#9a3412; border:1px solid #f59e0b; }
+.nav { padding:0 20px; background:#fff; border-bottom:1px solid var(--line); display:flex; gap:2px; overflow:auto; }
+.tab { border:0; background:none; padding:7px 14px; color:var(--muted); font:650 13px var(--fonte); cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; }
+.tab.active { color:var(--blue); border-bottom-color:var(--cyan); }
+.tab:focus-visible, button:focus-visible, select:focus-visible, a:focus-visible { outline:2px solid var(--azul-claro); outline-offset:2px; }
+.view { display:none; padding:0 16px 32px; } .view.ativo { display:block; }
+.card { background:#fff; margin:10px auto; padding:14px 18px; max-width:1800px; border:1px solid var(--line); border-radius:12px; box-shadow:0 3px 12px rgba(17,42,66,.045); overflow-x:auto; }
+:root { --g-fat:#176b9c; --g-dir:#2a9d8f; --g-pag:#E8710A; }
+.graf-grade { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px; }
+.graf { margin:0; position:relative; }
+.graf figcaption { font-size:12.5px; font-weight:600; color:var(--marinho); }
+.graf-leg { display:flex; gap:14px; margin:4px 0 2px; font-size:11.5px; color:var(--muted); }
+.graf-leg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.graf svg { display:block; width:100%; height:auto; overflow:visible; }
+.graf svg text { font-family:var(--fonte); font-size:11px; fill:var(--muted); }
+.graf .hit { fill:transparent; cursor:default; }
+.graf .hit:hover { fill:rgba(16,40,64,.05); }
+.graf-tip { position:absolute; pointer-events:none; background:#fff; border-radius:8px; box-shadow:0 4px 16px rgba(17,42,66,.18); padding:7px 10px; font-size:12px; color:var(--ink); white-space:nowrap; z-index:5; }
+.graf-tip b { color:var(--marinho); }
+.sel-claro { min-height:40px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--marinho); font:400 13px var(--fonte); padding:6px 10px; }
+.exec-kpis { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin:6px 0 16px; }
+.exec-kpis div { border-radius:10px; background:var(--zebra); padding:10px 12px; }
+.exec-kpis small { display:block; font-size:11.5px; color:var(--muted); }
+.exec-kpis strong { display:block; font-size:20px; font-weight:600; color:var(--marinho); font-variant-numeric:tabular-nums; }
+.exec-kpis strong.dest { color:var(--laranja-texto); }
+.exec-kpis .sub-k { display:block; margin-top:2px; font-size:11px; color:var(--azul-claro); }
+.exec-texto tr.tot td { font-weight:600; background:var(--tint); }
+@media (max-width:700px) { .exec-kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.btn-acao { min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--marinho); font:600 12.5px var(--fonte); cursor:pointer; transition:background-color .12s; }
+.btn-acao:hover { background:var(--tint); }
+.acoes-exec { display:flex; gap:8px; flex-wrap:wrap; }
+.exec-texto { max-width:860px; font-size:14px; line-height:1.55; color:var(--ink); }
+.exec-texto p { margin:0 0 12px; }
+.exec-texto h3 { font-size:13px; font-weight:600; color:var(--marinho); margin:18px 0 6px; text-wrap:balance; }
+.exec-texto table { border-collapse:collapse; width:100%; font-size:13px; margin:4px 0 14px; font-variant-numeric:tabular-nums; }
+.exec-texto th, .exec-texto td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:right; }
+.exec-texto th:first-child, .exec-texto td:first-child { text-align:left; }
+.exec-texto thead th { background:var(--marinho); color:#fff; font-weight:600; }
+.exec-texto .dest { color:var(--laranja-texto); font-weight:600; }
+.funil-titulo { margin:16px 0 18px; font-size:17px; color:var(--azul-claro); }
+.funil-linha { display:grid; grid-template-columns:1fr auto 1fr auto 1fr auto 1fr; align-items:stretch; gap:10px; }
+.f-card { display:flex; flex-direction:column; min-width:0; min-height:270px; padding:24px 22px 18px; border-radius:14px; background:#e7f0f6; color:var(--azul-claro); }
+.f-card.drill { cursor:pointer; }
+.f-card.drill:hover { outline:2px solid var(--azul-claro); outline-offset:2px; }
+.f-card .f-n { font-size:clamp(34px, 4vw, 58px); font-weight:700; line-height:1; color:var(--marinho); font-variant-numeric:tabular-nums; }
+.f-card .f-l { margin-top:12px; font-size:17px; line-height:1.3; }
+.f-card .f-v { margin-top:16px; font-size:clamp(16px, 1.55vw, 26px);  font-weight:700; color:var(--blue); font-variant-numeric:tabular-nums; }
+.f-card .f-nota { margin-top:auto; padding-top:14px; font-size:15px; font-style:italic; }
+.f-card.escuro { background:var(--marinho); color:#9fd4ea; }
+.f-card.escuro .f-n, .f-card.escuro .f-v { color:#fff; }
+.f-card .f-v { white-space:nowrap; }
+.f-total { display:contents; }
+.f-meses-tit { margin:18px 0 8px; font-size:14px; font-weight:600; color:var(--marinho); }
+.f-meses { display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:10px; }
+.f-card.compacto { min-height:0; padding:16px 16px 14px; border-radius:12px; }
+.f-card.compacto .f-n { font-size:36px; }
+.f-card.compacto .f-l { margin-top:8px; font-size:14px; }
+.f-card.compacto .f-v { margin-top:10px; font-size:18px; }
+.f-card.compacto .f-nota { padding-top:10px; font-size:12.5px; }
+.f-card.vazio { opacity:.55; }
+.f-seta { align-self:center; color:var(--muted); font-size:22px; font-weight:700; }
+.funil-rodape { margin:22px 0 10px; font-size:12px; font-weight:700; letter-spacing:2.4px; text-transform:uppercase; color:var(--blue); }
+@media (max-width:900px) { .funil-linha { grid-template-columns:1fr !important; } .f-seta { justify-self:center; transform:rotate(90deg); } .f-card { min-height:0; } }
+@media print {
+  body { background:#fff; }
+  .top, .nav, .view:not(#view-exec), .acoes-exec, #view-exec .nota-secao, #drill, #drillFundo { display:none !important; }
+  #view-exec { display:block !important; }
+  #boxExec { border:0; box-shadow:none; margin:0; padding:0; }
+}
+.exec-texto .drill, .exec-kpis .drill { cursor:pointer; text-decoration:underline; text-decoration-color:rgba(73,102,140,.35); text-underline-offset:3px; }
+.sub-mes { color:var(--muted); font-size:11.5px; }
+.dest-l { color:var(--laranja-texto); font-weight:600; }
+.card[id] { position:relative; }
+.btn-quadro { position:absolute; top:10px; right:12px; z-index:2; min-height:32px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--azul-claro); font:600 11.5px var(--fonte); cursor:pointer; transition:background-color .12s; }
+.btn-graf { margin-left:10px; min-height:30px; padding:0 9px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--azul-claro); font:600 11px var(--fonte); cursor:pointer; vertical-align:middle; transition:background-color .12s; }
+.btn-graf:hover { background:var(--tint); color:var(--marinho); }
+@media print { .btn-graf { display:none !important; } }
+.btn-quadro.em-titulo { position:static; min-height:40px; }
+.btn-quadro:hover { background:var(--tint); color:var(--marinho); }
+@media (max-width:900px) { .btn-quadro { min-height:44px; } }
+@media print { .btn-quadro { display:none !important; } }
+.card h2 { font-size:14px; font-weight:600; margin:0 0 8px; color:var(--marinho); text-wrap:balance; }
+.card-titulo { display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap; margin-bottom:6px; }
+.nota-secao { margin:-4px 0 8px; font-size:11.5px; line-height:1.35; color:var(--azul-claro); }
+.card.alerta { border-color:var(--laranja); } .card.alerta h2 { color:var(--laranja-texto); }
+.kpis.c5 { grid-template-columns:repeat(5, minmax(0,1fr)); }
+.acoes-seg { display:flex; gap:8px; flex-wrap:wrap; }
+.seg button:disabled { opacity:.5; cursor:not-allowed; }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.seg button { border:0; background:#fff; color:var(--marinho); font:600 12.5px var(--fonte); padding:5px 14px; cursor:pointer; }
+.seg button + button { border-left:1px solid var(--line); }
+.seg button.ativo { background:var(--marinho); color:#fff; }
+.kpis { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:1px; background:var(--line); border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.kpi { background:#fff; border-top:3px solid var(--marinho); padding:8px 10px; }
+.kpi.neg { border-top-color:var(--laranja); }
+.kpi .rot { font-size:10.5px; font-weight:500; color:var(--azul-claro); }
+.kpi .val { font:600 15px var(--fonte-cond); color:var(--ink); margin-top:2px; }
+.kpi.neg .val { color:var(--laranja-texto); }
+.kpi .sub { font-size:11px; color:var(--azul-claro); margin-top:1px; }
+.tabela-wrap { overflow-x:auto; cursor:grab; scrollbar-width:thin; scrollbar-color:var(--azul-claro) transparent; }
+.tabela-wrap.grabbing { cursor:grabbing; user-select:none; }
+table { border-collapse:collapse; width:100%; font-family:var(--fonte-cond); font-size:12px; font-variant-numeric:tabular-nums; }
+th, td { border:1px solid var(--line); padding:5px 7px; text-align:center; white-space:nowrap; }
+th { background:var(--marinho); color:#fff; font-weight:600; font-size:11.5px; position:sticky; top:0; }
+tbody tr:nth-child(even) td { background:var(--zebra); } tbody tr:hover td { background:var(--tint); }
+tr.header-sub th { background:var(--azul); font-weight:500; }
+tr.linha-total td { font-weight:700; background:var(--tint); }
+td.n, th.n { text-align:right; }
+td.neg { background:#FFC7CE !important; color:#9C0006; }
+.btn-just { padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--marinho); font:600 12.5px var(--fonte); cursor:pointer; }
+.btn-just:hover { border-color:var(--azul-claro); }
+.mais { display:block; margin:8px auto 0; }
+.regras { margin:8px 0 0; padding-left:18px; font-size:11.5px; line-height:1.5; color:var(--azul-claro); }
+#aviso { position:fixed; right:16px; bottom:16px; z-index:20; display:none; max-width:360px; padding:10px 14px; border-radius:8px; background:var(--marinho); color:#fff; font-size:12.5px; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+#aviso.erro { background:#9a3412; }
+td.drill, .kpi.drill { cursor:pointer; }
+td.drill { color:var(--blue); font-weight:600; }
+td.drill:hover { background:#cfe3f0 !important; text-decoration:underline; }
+.kpi.drill:hover { background:#f2f8fc; }
+td.drill:focus-visible, .kpi.drill:focus-visible { outline:2px solid var(--azul-claro); outline-offset:-2px; }
+#drillFundo { position:fixed; inset:0; z-index:30; background:rgba(16,40,64,.35); }
+#drill { position:fixed; top:0; right:0; bottom:0; z-index:31; width:min(1080px,100vw); display:flex; flex-direction:column; background:#fff; border-left:1px solid var(--line); box-shadow:-8px 0 24px rgba(17,42,66,.18); }
+.drill-topo { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:12px 16px; background:linear-gradient(120deg, var(--navy), #174f70); color:#fff; }
+.drill-topo h2 { margin:2px 0 0; font-size:15px; font-weight:600; color:#fff; }
+.eyebrow-d { color:#9fe1e7; font-size:10px; letter-spacing:1.2px; font-weight:700; text-transform:uppercase; }
+.drill-acoes { display:flex; gap:6px; }
+.drill-busca { display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); font-size:11.5px; color:var(--azul-claro); }
+.drill-busca input { flex:1; min-height:34px; padding:0 10px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:12.5px; }
+.drill-corpo { flex:1; overflow:auto; padding:0 16px; }
+#drill .mais { margin:8px auto 12px; }
+@media (max-width:1100px) { .kpis, .kpis.c5 { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (max-width:900px) { .top, .nav { padding-left:16px; padding-right:16px; } .top-linha { flex-wrap:wrap; } .top h1 { white-space:normal; } }
+@media (max-width:560px) { .kpis, .kpis.c5 { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-linha">
+    <div>
+      <div class="eyebrow">Águas do Rio • Relatório Executivo <span class="versao" id="versao">v42</span></div>
+      <h1>SAC: implantações de ligações</h1>
+    </div>
+    <div class="filtros">
+      <div class="fsel"><span id="fMes-rot">Mês</span><select id="fMes" multiple hidden aria-hidden="true"></select></div>
+      <div class="fsel"><span id="fSup-rot">Superintendência</span><select id="fSup" multiple hidden aria-hidden="true"></select></div>
+      <div class="fsel"><span id="fCid-rot">Cidade</span><select id="fCid" multiple hidden aria-hidden="true"></select></div>
+    </div>
+    <div class="ferramentas">
+      <button type="button" class="btn-top" id="btnPasta">📁 Conectar pasta</button>
+      <button type="button" class="btn-top" id="btnPastaArr" title="Pasta com os CSV/TXT de arrecadação do sistema comercial (Nº Ligação, Data Crédito, Val. Autenticado)">📁 Pasta da arrecadação</button>
+      <button type="button" class="btn-top" id="btnReload" hidden>↻ Atualizar</button>
+      <a class="btn-top" href="index.html">🏠 Menu</a>
+    </div>
+  </div>
+  <div class="fonte-status" id="status" aria-live="polite">Nenhuma pasta conectada. Escolha a pasta com os arquivos (.xlsx ou .csv) de implantações, faturamento e arrecadação.</div>
+  <div class="barra parada" id="barra"><div class="barra-fill" id="barraFill"></div></div>
+</header>
+<input type="file" id="fileFallback" webkitdirectory multiple style="display:none">
+<input type="file" id="fileArquivos" accept=".xlsx,.xlsm,.csv" multiple style="display:none">
+<nav class="nav" aria-label="Páginas do painel">
+  <button class="tab active" data-view="resumo" type="button">Resumo</button>
+  <button class="tab" data-view="fat" type="button">Faturamento</button>
+  <button class="tab" data-view="lista" type="button">Fora do SAC</button>
+  <button class="tab" data-view="exec" type="button">Resumo executivo</button>
+  <button class="tab" data-view="funil" type="button">Funil da ligação</button>
+  <button class="tab" data-view="dados" type="button">Dados</button>
+</nav>
+<main>
+  <section class="view ativo" id="view-resumo">
+    <div class="card oculto" id="boxAnalise">
+      <h2>Indicadores de implantação</h2>
+      <p class="nota-secao">Matrículas implantadas cruzadas com o faturamento (Ligações de Água) e a arrecadação. Os filtros do cabeçalho valem para todas as telas.</p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="card" id="vazio"><h2>Resumo</h2><p class="nota-secao">Conecte a pasta para ver a análise.</p></div>
+    <div class="card oculto" id="boxMes"><h2>Resumo por mês de implantação</h2><div class="tabela-wrap"><table id="tabMes"></table></div></div>
+    <div class="card oculto" id="boxIndA">
+      <h2>Indireta de água das ligações implantadas, por mês de implantação</h2>
+      <p class="nota-secao">Faturamento bruto indireto de água só das matrículas implantadas no mês. "Mês seguinte" é o mês depois da implantação, separado entre o que está no SAC (situação Ativa Faturando ou Cortada naquele mês) e o que está fora. A última coluna mostra quanto do que ficou fora é de matrícula que já tinha pagado.</p>
+      <div class="tabela-wrap"><table id="tabIndA"></table></div>
+    </div>
+    <div class="card oculto" id="boxJornada">
+      <h2>Da implantação ao faturamento e ao pagamento</h2>
+      <p class="nota-secao" id="notaJornada"></p>
+      <figure class="graf"><figcaption>Por mês de implantação: quantas implantei e quantas já têm faturamento direto de água</figcaption><div class="graf-leg"><span><i style="background:var(--g-fat)"></i>Implantadas</span><span><i style="background:var(--g-dir)"></i>Já faturadas (direto água)</span><span>% abaixo do mês: quanto das implantadas já foi faturado</span></div><div id="grafCoorteFat"></div></figure>
+      <figure class="graf" style="margin-top:14px"><figcaption>Por mês de implantação: quantas implantei e quantas já pagaram</figcaption><div class="graf-leg"><span><i style="background:var(--g-fat)"></i>Implantadas</span><span><i style="background:var(--g-pag)"></i>Já pagaram</span><span>% abaixo do mês: quanto das implantadas já pagou</span></div><div id="grafCoorte"></div></figure>
+      <div class="graf-grade" style="margin-top:14px;max-width:760px">
+        <figure class="graf"><figcaption>Meses entre a implantação e cada etapa (quantidade de matrículas)</figcaption><div class="graf-leg"><span><i style="background:var(--g-dir)"></i>1º faturamento direto de água</span><span><i style="background:var(--g-pag)"></i>1º pagamento</span></div><div id="grafLag"></div></figure>
+      </div>
+    </div>
+    <div class="card oculto" id="boxSup"><h2>Resumo por superintendência</h2><div class="tabela-wrap"><table id="tabSup"></table></div></div>
+  </section>
+  <section class="view" id="view-fat">
+    <div class="card oculto" id="boxFat">
+      <div class="card-titulo">
+        <h2>Resumo de faturamento por mês</h2>
+        <div class="acoes-seg">
+          <div class="seg" role="group" aria-label="Visualização"><button type="button" id="visV" class="ativo" aria-pressed="true">Valores</button><button type="button" id="visD" aria-pressed="false">Variação</button></div>
+          <div class="seg" role="group" aria-label="Tipo de faturamento"><button type="button" id="tipT" class="ativo" aria-pressed="true">Total</button><button type="button" id="tipD" aria-pressed="false">Direto</button><button type="button" id="tipI" aria-pressed="false">Indireto</button></div>
+          <div class="seg" role="group" aria-label="Medida"><button type="button" id="medL" class="ativo" aria-pressed="true">Líquido</button><button type="button" id="medB" aria-pressed="false">Bruto</button></div>
+        </div>
+      </div>
+      <div class="fsel claro"><span id="fCls-rot">DSC_CLASSE</span><select id="fCls" multiple hidden aria-hidden="true"></select></div>
+      <p class="nota-secao" id="notaFat"></p>
+      <div class="kpis c5" id="kpisFat"></div>
+      <div class="tabela-wrap" style="margin-top:12px"><table id="tabFat"></table></div>
+      <ul class="regras">
+        <li>Faturamento geral: tudo o que foi faturado no mês na base de faturamento, de todas as matrículas. Total, Direto e Indireto usam a medida bruta; só o Total tem versão líquida.</li>
+        <li>Visão auditoria hoje: só as linhas com situação final Ativa Faturando ou Cortada.</li>
+        <li>Ajuste do SAC: faturamento das matrículas implantadas que já pagaram e, do mês do primeiro pagamento em diante, estão fora de Ativa Faturando e Cortada. Se a situação mais recente da matrícula na base já é Ativa Faturando ou Cortada, ela é considerada correta e não entra no ajuste. O ajuste sempre soma: se a matrícula fechar o mês negativa por cancelamento, entra zero.</li>
+        <li>Visão auditoria corrigida: visão auditoria hoje mais o ajuste do SAC. O Mês do cabeçalho filtra o mês do faturamento, Superintendência e Cidade filtram pela cidade da linha de faturamento, e DSC_CLASSE filtra a classe; o ajuste usa os mesmos filtros do geral, então a visão corrigida nunca passa do faturamento geral.</li>
+      </ul>
+    </div>
+    <div class="card" id="vazio3"><h2>Faturamento</h2><p class="nota-secao">Conecte a pasta para ver o resumo.</p></div>
+  </section>
+  <section class="view" id="view-lista">
+    <div class="card alerta oculto" id="boxLista">
+      <div class="card-titulo"><h2>⚠ Pagaram e ficaram fora do SAC</h2><button type="button" class="btn-just" id="btnCsv" title="sac_fora_do_sac.csv" aria-label="Baixar CSV">⬇</button></div>
+      <p class="nota-secao">Matrículas com pagamento na arrecadação que, do mês do primeiro pagamento em diante, não aparecem como Ativa Faturando nem Cortada na base de faturamento.</p>
+      <div class="tabela-wrap"><table id="tabLista"></table></div>
+      <button type="button" class="btn-just mais oculto" id="btnMais"></button>
+      <p class="nota-secao" id="notaLista" style="margin-top:8px"></p>
+    </div>
+    <div class="card" id="vazio2"><h2>Fora do SAC</h2><p class="nota-secao">Conecte a pasta para ver a lista.</p></div>
+  </section>
+  <section class="view" id="view-exec">
+    <div class="card oculto" id="boxExec">
+      <div class="card-titulo"><h2 id="execTitulo">Resumo executivo</h2>
+        <div class="acoes-exec"><button type="button" class="btn-acao" id="execVer">Ver as matrículas</button><button type="button" class="btn-acao" id="execCopiar">Copiar texto</button><button type="button" class="btn-acao" id="execImprimir">Imprimir ou salvar PDF</button></div></div>
+      <div class="fsel claro"><span>Mês de implantação</span><select id="execMes" class="sel-claro"></select></div>
+      <p class="nota-secao" style="margin-top:8px">O faturamento é sempre do mês seguinte ao da implantação e vem só das ligações implantadas no mês escolhido, não da base inteira. Os filtros de Superintendência e Cidade do cabeçalho valem para essas ligações.</p>
+      <div id="execTexto" class="exec-texto"></div>
+    </div>
+    <div class="card" id="vazio4"><h2>Resumo executivo</h2><p class="nota-secao">Conecte a pasta para gerar o resumo.</p></div>
+  </section>
+  <section class="view" id="view-funil">
+    <div class="card oculto" id="boxFunil">
+      <div class="card-titulo"><h2>Funil da ligação</h2></div>
+      <div class="fsel claro"><span>Mês de implantação</span><select id="funMes" class="sel-claro"></select></div>
+      <p class="funil-titulo" id="funilTitulo"></p>
+      <div class="funil-linha" id="funilCorpo"></div>
+      <div class="oculto" id="funilMeses"></div>
+      <p class="funil-rodape" id="funilRodape"></p>
+      <p class="nota-secao" id="funilNota"></p>
+    </div>
+    <div class="card" id="vazio5"><h2>Funil da ligação</h2><p class="nota-secao">Conecte a pasta para ver o funil.</p></div>
+  </section>
+  <section class="view" id="view-dados">
+    <div class="card oculto" id="boxBaixar">
+      <div class="card-titulo"><h2>Base compilada</h2><div class="acoes-exec"><button type="button" class="btn-acao" id="btnBaixarAnalitico">Baixar analítico por matrícula (.xlsx)</button><button type="button" class="btn-acao" id="btnBaixarQuadros">Baixar tabelas e gráficos (.zip)</button><button type="button" class="btn-acao" id="btnBaixarBases">Baixar base compilada (.csv)</button></div></div>
+      <p class="nota-secao">Um arquivo só, uma linha por matrícula implantada, sem filtro: implantação, faturamento, arrecadação e o que entra no resumo executivo (mês seguinte ao da implantação). Abre no Excel (separador ponto e vírgula). O 1º pagamento é o mês da arrecadação, que não traz o dia.</p>
+    </div>
+    <details class="card acc oculto" id="boxVal" open>
+      <summary>Validação dos arquivos</summary>
+      <p class="nota-secao">Cada arquivo é identificado pelo cabeçalho, não pelo nome.</p>
+      <div class="tabela-wrap"><table id="tabVal"></table></div>
+      <p class="nota-secao" id="notaVal" style="margin-top:8px"></p>
+    </details>
+    <details class="card acc oculto" id="boxDiag">
+      <summary>Diagnóstico do cruzamento</summary>
+      <p class="nota-secao">Mostra onde as matrículas deixam de casar entre as planilhas. Compare as amostras: o formato precisa ser o mesmo.</p>
+      <div class="tabela-wrap"><table id="tabDiag"></table></div>
+    </details>
+    <details class="card acc oculto" id="boxDesc">
+      <summary>Faturamento: linhas somadas e descartadas</summary>
+      <p class="nota-secao">O faturamento só soma linhas que têm matrícula. O que ficou de fora aparece aqui, com o valor.</p>
+      <div class="tabela-wrap"><table id="tabDesc"></table></div>
+    </details>
+    <details class="card acc">
+      <summary>Regras de cálculo</summary>
+      <ul class="regras">
+        <li>No SAC: matrícula com situação final Ativa Faturando ou Cortada na base de faturamento.</li>
+        <li>Pagou: matrícula com arrecadação acumulada maior que zero, ou com dias de pagamento, na planilha de arrecadação.</li>
+        <li>Deveria estar no SAC: pagou e, do mês do primeiro pagamento em diante, a base de faturamento não mostra Ativa Faturando nem Cortada, e a situação mais recente da matrícula na base também não é uma delas.</li>
+        <li>Faturada: matrícula com linha de DSC_CLASSE Ligações de Água e faturamento indireto de água maior que zero.</li>
+        <li>Faturamento direto de água (gráficos e base compilada): primeiro mês, a partir do mês da implantação, em que a matrícula tem faturamento bruto direto de água maior que zero nas classes Contas de Água ou Contas de Esgoto. Faturamento direto de meses anteriores à implantação não conta.</li>
+        <li>Implantações: uma matrícula por linha, com OS repetidas ignoradas.</li>
+        <li>Faturamento (resumo por mês): só entram linhas com matrícula, sem a linha de total do arquivo e sem classe 0 ou vazia.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<div id="drillFundo" class="oculto"></div>
+<aside id="drill" class="oculto" role="dialog" aria-modal="true" aria-labelledby="drillTitulo">
+  <div class="drill-topo">
+    <div><div class="eyebrow-d" id="drillSub"></div><h2 id="drillTitulo"></h2></div>
+    <div class="drill-acoes">
+      <button type="button" class="btn-just" id="drillCsv" aria-label="Baixar CSV">⬇</button>
+      <button type="button" class="btn-just" id="drillFechar" aria-label="Fechar">✕</button>
+    </div>
+  </div>
+  <div class="drill-busca"><input type="search" id="drillBusca" placeholder="Filtrar por matrícula, cidade ou subcategoria" aria-label="Filtrar matrículas"><span id="drillCont"></span></div>
+  <div class="drill-corpo"><table id="drillTab"></table></div>
+  <button type="button" class="btn-just mais oculto" id="drillMais"></button>
+</aside>
+<div id="aviso" role="status"></div>
+
+<script>
+'use strict';
+// Versão do SAC: aumentar a cada alteração publicada (v6, v7…)
+const VERSAO_SAC = 'v42';
+document.getElementById('versao').textContent = VERSAO_SAC;
+document.title = 'Águas do Rio | SAC ' + VERSAO_SAC;
+
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const hnorm = s => norm(s).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const fInt = n => Number(n || 0).toLocaleString('pt-BR');
+const fMoeda = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fPct = (a, b) => b ? (a / b * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '-';
+
+/* =====================================================================
+   REGRAS (ajuste aqui se precisar)
+   ===================================================================== */
+const CONFIG = {
+  situacoesSac: ['ativa faturando', 'cortada'],   // situação final que entra no SAC
+  classeDireta: ['contas de agua', 'contas de esgoto'],   // classes em que a coluna direta conta (mesma regra do DRE)
+  classeLigacaoAgua: 'ligacoes de agua'           // DSC_CLASSE das linhas de implantação de ligação de água
+};
+
+/* Cada tipo é reconhecido pelo cabeçalho: todas as colunas de "chave" precisam existir.
+   "cols" lista os nomes aceitos (já normalizados) de cada coluna; "req" são as obrigatórias. */
+const TIPOS = {
+  arr: { nome: 'Arrecadação', chave: ['arrecadacao_acumulada'],
+    cols: { mat: ['matricula'], mes: ['mes_ano'], arr: ['arrecadacao_acumulada'], dias: ['dias_com_pagamento'], pagou: ['pagou_mes_anterior'], cidade: ['cidade'], sup: ['superintendencia'] },
+    req: ['mat', 'mes', 'arr'] },
+  fat: { nome: 'Faturamento', chave: ['dsc_classe', 'baseinativacao_situacao_final'],
+    cols: { mat: ['num_ligacao'], ym: ['anomes'], classe: ['dsc_classe'], sit: ['baseinativacao_situacao_final'], indAgua: ['faturamento_bruto_indireta_agua'], indEsg: ['faturamento_bruto_indireta_esgoto'], dirA: ['faturamento_bruto_direta_agua'], dirE: ['faturamento_bruto_direta_esgoto'], liq: ['r_faturamento_total_liquido'], cidade: ['cidade'], total: ['isgrandtotalrowtotal'] },
+    req: ['mat', 'ym', 'classe', 'sit', 'indAgua'] },
+  arrf: { nome: 'Arrecadação (fonte)', chave: ['data_credito', 'val_autenticado'],
+    cols: { mat: ['n_ligacao', 'no_ligacao', 'num_ligacao', 'numero_ligacao', 'n_da_ligacao'], data: ['data_credito'], val: ['val_autenticado'], sub: ['utilizacao_sub_categ', 'utilizacao'], contr: ['n_contrato', 'no_contrato', 'num_contrato', 'numero_contrato', 'contrato'] },
+    req: ['mat', 'data', 'val'] },
+  ult: { nome: 'Último contrato', chave: ['seq_responsavel', 'num_ligacao'],
+    cols: { mat: ['num_ligacao'], seq: ['seq_responsavel'], flag: ['ultimo_contrato'] },
+    req: ['mat', 'seq'] },
+  impl: { nome: 'Implantações', chave: ['id_da_os', 'data_da_os'],
+    cols: { mat: ['matricula'], data: ['data_da_os'], mes: ['mes'], os: ['id_da_os'], servico: ['servico'], sup: ['sup'], cidade: ['cidade'], eco: ['economias'] },
+    req: ['mat', 'data', 'os', 'cidade', 'sup'] }
+};
+
+/* =====================================================================
+   LEITOR DE XLSX (em blocos, usa JSZip) — mesmo método do DRE
+   ===================================================================== */
+function decodeEnt(s) {
+  return s.indexOf('&') < 0 ? s : s.replace(/&(#x?[0-9a-fA-F]+|amp|lt|gt|quot|apos);/g, (m, e) => {
+    if (e === 'amp') return '&'; if (e === 'lt') return '<'; if (e === 'gt') return '>';
+    if (e === 'quot') return '"'; if (e === 'apos') return "'";
+    return String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+  });
+}
+function colIdx(letters) { let n = 0; for (let i = 0; i < letters.length; i++) n = n * 26 + letters.charCodeAt(i) - 64; return n - 1; }
+
+/* CSV: leitura em blocos, detecta separador (; , tab) e codificação (UTF-8 ou Windows-1252) */
+async function lerCsv(file, onRow) {
+  const reader = file.stream().getReader();
+  let dec = null, delim = null, inQ = false, pq = false, field = '', row = [], count = 0, stopped = false;
+  const fim = () => {
+    row.push(field); field = ''; const r = row; row = [];
+    if (r.length === 1 && r[0] === '') return true;
+    count++; if (onRow(r, count) === false) { stopped = true; return false; } return true;
+  };
+  while (!stopped) {
+    const { done, value } = await reader.read();
+    let txt;
+    if (done) txt = dec ? dec.decode() : '';
+    else {
+      if (!dec) {
+        let enc = 'utf-8'; try { new TextDecoder('utf-8', { fatal: true }).decode(value, { stream: true }); } catch (e) { enc = 'windows-1252'; }
+        dec = new TextDecoder(enc);
+      }
+      txt = dec.decode(value, { stream: true });
+    }
+    if (delim === null && txt) {
+      txt = txt.replace(/^\ufeff/, '');
+      const l1 = txt.split('\n')[0]; const c = d => l1.split(d).length;
+      delim = c(';') >= c('\t') && c(';') >= c(',') ? ';' : (c('\t') >= c(',') ? '\t' : ',');
+    }
+    for (let i = 0; i < txt.length && !stopped; i++) {
+      const c = txt[i];
+      if (pq) { pq = false; if (c === '"') { field += '"'; continue; } inQ = false; }
+      if (inQ) { if (c === '"') pq = true; else field += c; continue; }
+      if (c === '"' && field === '') inQ = true;
+      else if (c === delim) { row.push(field); field = ''; }
+      else if (c === '\n') { if (!fim()) break; }
+      else if (c !== '\r') field += c;
+    }
+    if (done) { if (!stopped && (field !== '' || row.length)) fim(); break; }
+  }
+  if (stopped) { try { await reader.cancel(); } catch (e) {} }
+  return count;
+}
+
+async function abrirXlsx(file) {
+  if (/\.(csv|txt)$/i.test(file.name)) return { csv: true, file, abas: [{ nome: 'CSV', path: 'csv' }] };
+  const zip = await JSZip.loadAsync(file);
+  const shared = [], sst = zip.file('xl/sharedStrings.xml');
+  if (sst) {
+    const x = await sst.async('string'), re = /<si>([\s\S]*?)<\/si>|<si\/>/g; let m;
+    while ((m = re.exec(x))) {
+      let t = '';
+      if (m[1]) { const body = m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, ''), tr = /<t[^>]*>([\s\S]*?)<\/t>/g; let k; while ((k = tr.exec(body))) t += k[1]; }
+      shared.push(decodeEnt(t));
+    }
+  }
+  const fallback = () => Object.keys(zip.files).filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort().map(p => ({ nome: p.replace(/^.*\/|\.xml$/g, ''), path: p }));
+  let abas = [];
+  const wb = zip.file('xl/workbook.xml'), rl = zip.file('xl/_rels/workbook.xml.rels');
+  if (wb && rl) {
+    const rels = {}, rx = await rl.async('string'); let m;
+    const reR = /<Relationship\b[^>]*>/g; while ((m = reR.exec(rx))) { const id = /Id="([^"]+)"/.exec(m[0]), t = /Target="([^"]+)"/.exec(m[0]); if (id && t) rels[id[1]] = t[1]; }
+    const wx = await wb.async('string'), reS = /<sheet\b[^>]*>/g;
+    while ((m = reS.exec(wx))) {
+      const nm = /name="([^"]*)"/.exec(m[0]), id = /r:id="([^"]+)"/.exec(m[0]); if (!nm || !id || !rels[id[1]]) continue;
+      let t = rels[id[1]].replace(/^\//, ''); if (!t.startsWith('xl/')) t = 'xl/' + t;
+      if (zip.file(t)) abas.push({ nome: decodeEnt(nm[1]), path: t });
+    }
+  }
+  if (!abas.length) abas = fallback();
+  return { zip, shared, abas };
+}
+
+/* Lê uma aba linha a linha. onRow(linha, nº) devolve false para parar. */
+async function lerAba(x, path, onRow) {
+  if (x.csv) return lerCsv(x.file, onRow);
+  const cellRe = /<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  let count = 0, stopped = false;
+  const parseRow = body => {
+    if (body.indexOf('<v>') < 0 && body.indexOf('<is>') < 0) return true;
+    const row = []; cellRe.lastIndex = 0; let m;
+    while ((m = cellRe.exec(body))) {
+      const inner = m[3]; if (!inner) continue;
+      let v = null; const tm = /t="(\w+)"/.exec(m[2]); const t = tm ? tm[1] : 'n';
+      if (t === 'inlineStr') { const im = /<t[^>]*>([\s\S]*?)<\/t>/.exec(inner); v = im ? decodeEnt(im[1]) : null; }
+      else { const vm = /<v>([\s\S]*?)<\/v>/.exec(inner); if (!vm) continue; const raw = vm[1];
+        if (t === 's') v = x.shared[+raw]; else if (t === 'str' || t === 'e') v = decodeEnt(raw);
+        else if (t === 'b') v = raw === '1'; else { v = Number(raw); if (Number.isNaN(v)) v = raw; } }
+      row[colIdx(m[1])] = v;
+    }
+    count++;
+    if (onRow(row, count) === false) { stopped = true; return false; }
+    return true;
+  };
+  const drain = buf => {
+    let pos = 0;
+    while (!stopped) {
+      const a = buf.indexOf('<row ', pos); if (a < 0) { pos = Math.max(pos, buf.length - 5); break; }
+      const b = buf.indexOf('>', a); if (b < 0) { pos = a; break; }
+      if (buf.charCodeAt(b - 1) === 47) { pos = b + 1; continue; }
+      const c = buf.indexOf('</row>', b); if (c < 0) { pos = a; break; }
+      pos = c + 6;
+      if (parseRow(buf.substring(b + 1, c)) === false) break;
+    }
+    return buf.slice(pos);
+  };
+  await new Promise((resolve, reject) => {
+    const dec = new TextDecoder('utf-8'), parts = []; let size = 0, rest = '';
+    const helper = x.zip.file(path).internalStream('uint8array');
+    const flush = last => {
+      if (!parts.length && !last) return;
+      let txt = rest + parts.map(u => dec.decode(u, { stream: true })).join(''); parts.length = 0; size = 0;
+      if (last) txt += dec.decode();
+      rest = drain(txt);
+    };
+    helper.on('data', chunk => {
+      if (stopped) return;
+      parts.push(chunk); size += chunk.length;
+      if (size >= (1 << 22)) { try { flush(false); } catch (e) { stopped = true; helper.pause(); reject(e); } }
+      if (stopped) { helper.pause(); resolve(); }
+    });
+    helper.on('error', reject);
+    helper.on('end', () => { try { if (!stopped) flush(true); resolve(); } catch (e) { reject(e); } });
+    helper.resume();
+  });
+  return count;
+}
+
+/* =====================================================================
+   CONVERSÕES
+   ===================================================================== */
+const MESES = { jan: 1, fev: 2, mar: 3, abr: 4, mai: 5, jun: 6, jul: 7, ago: 8, set: 9, out: 10, nov: 11, dez: 12 };
+const NOME_MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const pad2 = n => String(n).padStart(2, '0');
+function labelYm(ym) { const [a, m] = ym.split('-'); return NOME_MES[+m - 1] + '/' + a.slice(2); }
+function toData(v) {   // data completa 'aaaa-mm-dd', ou null
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') { if (v > 20000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); } return null; }
+  const t = String(v).trim(); let m;
+  if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t))) return m[3] + '-' + pad2(m[2]) + '-' + pad2(m[1]);
+  if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
+  return null;
+}
+function toYm(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') {
+    if (v >= 190001 && v <= 299912) return Math.floor(v / 100) + '-' + pad2(v % 100);
+    if (v > 20000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1); }
+    return null;
+  }
+  const s = norm(v); let m;
+  if ((m = /^(\d{4})(\d{2})$/.exec(s))) return m[1] + '-' + m[2];
+  if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s))) return m[3] + '-' + pad2(m[2]);
+  if ((m = /^(\d{4})[-\/](\d{1,2})/.exec(s))) return m[1] + '-' + pad2(m[2]);
+  if ((m = /^(\d{1,2})[\/-](\d{4})$/.exec(s))) return m[2] + '-' + pad2(m[1]);
+  if ((m = /^([a-z]{3})[a-z]*[\/\-. ](\d{2}|\d{4})$/.exec(s)) && MESES[m[1]]) return (m[2].length === 2 ? '20' + m[2] : m[2]) + '-' + pad2(MESES[m[1]]);
+  return null;
+}
+function toMat(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return v > 0 ? String(Math.round(v)) : null;
+  const s = String(v).trim();
+  if (/\de[+-]?\d/i.test(s)) return 'CIENTIFICA';  // notação científica (1,01E+08): dígitos perdidos
+  const d = s.replace(/[.,]0+$/, '').replace(/\D/g, '').replace(/^0+/, '');
+  return d || null;
+}
+function toNum(v) {
+  if (typeof v === 'number') return v;
+  if (v == null || v === '') return 0;
+  let s = String(v).trim().replace(/[^\d,.\-]/g, '');           // tira R$, espaços e letras
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const n = Number(s);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/* =====================================================================
+   IDENTIFICAÇÃO PELO CABEÇALHO
+   ===================================================================== */
+const HDR_MAX = 30;
+function detectar(row) {
+  const hs = row.map(c => typeof c === 'string' ? hnorm(c) : '');
+  for (const k of ['arrf', 'arr', 'fat', 'ult', 'impl']) {
+    if (TIPOS[k].chave.every(c => hs.includes(c))) {
+      const map = {}, faltando = [];
+      for (const [campo, nomes] of Object.entries(TIPOS[k].cols)) {
+        const i = hs.findIndex(h => nomes.includes(h)); if (i >= 0) map[campo] = i;
+      }
+      for (const campo of TIPOS[k].req) if (map[campo] == null) faltando.push(TIPOS[k].cols[campo][0]);
+      const iSub = hs.findIndex(h => h.includes('subcategoria') || h.includes('sub_categoria')); if (iSub >= 0) map.subcat = iSub;   // subcategoria, em qualquer base
+      return { tipo: k, map, faltando };
+    }
+  }
+  return null;
+}
+async function inspecionarAba(x, aba) {
+  let achou = null, linhas = 0;
+  await lerAba(x, aba.path, (row, n) => {
+    linhas = n;
+    const d = detectar(row); if (d) { achou = { ...d, hdr: n }; return false; }
+    return n < HDR_MAX;
+  });
+  return achou;
+}
+
+/* =====================================================================
+   LEITURA E CRUZAMENTO
+   ===================================================================== */
+const DIAG = { impl: {}, fat: {}, arr: {} };
+const novoDesc = () => ({ somadas: 0, total: 0, classe0: 0, semCidade: 0, semMes: 0, sci: 0, semMat: { n: 0, b: 0, l: 0 } });
+const ESTADO = { desc: novoDesc(), agg: new Map(), cls: new Map(), subcat: new Map(), ult: new Map(), AJ: [], temLiq: false, impl: new Map(), fat: new Map(), arr: new Map(), osVistas: new Set(), val: [], avisos: [], LIN: [] };
+let dirHandle = null, ARQUIVOS = null;
+
+function setStatus(t, erro) { $('#status').innerHTML = erro ? '<span class="tag erro">Erro</span> ' + esc(t) : t; }
+function setProg(pct) { const b = $('#barra'); b.classList.toggle('parada', pct == null); if (pct != null) $('#barraFill').style.width = pct + '%'; }
+function aviso(texto, erro) {
+  const el = $('#aviso'); el.textContent = texto; el.className = erro ? 'erro' : ''; el.style.display = 'block';
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => { el.style.display = 'none'; }, erro ? 9000 : 5000);
+}
+
+async function processar(files) {
+  ARQUIVOS = files;
+  DIAG.impl = {}; DIAG.fat = {}; DIAG.arr = {};
+  Object.assign(ESTADO, { desc: novoDesc(), agg: new Map(), cls: new Map(), subcat: new Map(), ult: new Map(), AJ: [], temLiq: false, impl: new Map(), fat: new Map(), arr: new Map(), osVistas: new Set(), val: [], avisos: [], LIN: [] });
+  if (!files.length) { setStatus('Nenhum arquivo .xlsx ou .csv encontrado na pasta.', true); return; }
+  const lista = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    setStatus('Validando ' + (i + 1) + ' de ' + files.length + ': ' + esc(f.name)); setProg(Math.round(i / files.length * 40));
+    if (/\.(xls|xlsb)$/i.test(f.name)) { ESTADO.val.push({ arquivo: f.name, aba: '-', tipo: null, linhas: 0, status: 'erro', obs: 'Formato não suportado. Salve como .xlsx ou .csv' }); continue; }
+    try {
+      const x = await abrirXlsx(f);
+      for (const aba of x.abas) {
+        const d = await inspecionarAba(x, aba);
+        lista.push({ f, x, aba, d });
+      }
+    } catch (e) { ESTADO.val.push({ arquivo: f.name, aba: '-', tipo: null, linhas: 0, status: 'erro', obs: 'Não foi possível abrir: ' + e.message }); }
+  }
+  const ordem = { impl: 0, fat: 1, ult: 1.5, arr: 2, arrf: 2 };
+  const reconhecidos = lista.filter(l => l.d).sort((a, b) => ordem[a.d.tipo] - ordem[b.d.tipo]);
+  for (const l of lista.filter(l => !l.d)) ESTADO.val.push({ arquivo: l.f.name, aba: l.aba.nome, tipo: null, linhas: 0, status: 'aviso', obs: 'Cabeçalho não reconhecido, aba ignorada' });
+  let feitos = 0;
+  for (const l of reconhecidos) {
+    setProg(40 + Math.round(feitos++ / Math.max(1, reconhecidos.length) * 60));
+    setStatus('Lendo ' + esc(l.f.name) + ' (' + esc(l.aba.nome) + ')');
+    if (l.d.faltando.length) { ESTADO.val.push({ arquivo: l.f.name, aba: l.aba.nome, tipo: l.d.tipo, linhas: 0, status: 'erro', obs: 'Colunas obrigatórias ausentes: ' + l.d.faltando.join(', ') }); continue; }
+    try {
+      const st = await LEITORES[l.d.tipo](l);
+      ESTADO.val.push({ arquivo: l.f.name, aba: l.aba.nome, tipo: l.d.tipo, linhas: st.lidas, status: st.obs.length ? 'aviso' : 'ok', obs: st.obs.join('; ') || 'Colunas conferidas' });
+    } catch (e) { ESTADO.val.push({ arquivo: l.f.name, aba: l.aba.nome, tipo: l.d.tipo, linhas: 0, status: 'erro', obs: 'Falha na leitura: ' + e.message }); }
+  }
+  for (const k of ['impl', 'fat', 'arr']) if (!ESTADO.val.some(v => (v.tipo === k || (k === 'arr' && v.tipo === 'arrf')) && v.status !== 'erro')) ESTADO.avisos.push('Falta a planilha de ' + TIPOS[k].nome.toLowerCase() + ' na pasta.');
+  supDaCidade.mapa = null; AJMAT = null; cruzar(); renderValidacao(); renderDiag(); renderDesc(); renderAnalise(); renderFat(); setProg(null);
+  setStatus('Pasta lida: ' + files.length + ' arquivo(s) · ' + fInt(ESTADO.impl.size) + ' matrículas implantadas · atualizado em ' + new Date().toLocaleString('pt-BR'));
+  const erros = ESTADO.val.filter(v => v.status === 'erro').length + ESTADO.avisos.length;
+  aviso(erros ? 'Pasta lida com ' + erros + ' ponto(s) de atenção. Veja a aba Dados.' : 'Pasta lida e analisada.', !!erros);
+}
+
+/* Lê a matrícula e conta o que não deu para ler, para o diagnóstico */
+function setSub(mat, v, prio, ym) {   // guarda a subcategoria: faturamento (3) > arrecadação (2) > implantação (1); no empate, a do mês mais recente
+  const t = String(v ?? '').trim(); if (!t || t === '0') return;
+  const o = ESTADO.subcat.get(mat), y = ym || '';
+  if (!o || prio > o.p || (prio === o.p && y >= o.ym)) ESTADO.subcat.set(mat, { v: t, p: prio, ym: y });
+}
+const subDe = mat => { const o = ESTADO.subcat.get(mat); return o ? o.v : ''; };
+const normContr = v => String(v ?? '').trim().replace(/\.0+$/, '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');   // 0022597 e 22597 são o mesmo contrato
+function lerMat(v, c) {
+  const m = toMat(v);
+  if (m === 'CIENTIFICA') { c.sci++; return null; }
+  if (!m) { c.vazia++; return null; }
+  if (c.amostra.length < 3 && !c.amostra.includes(m)) c.amostra.push(m);
+  return m;
+}
+const novoC = () => ({ sci: 0, vazia: 0, semMes: 0, linhas: 0, casam: new Set(), amostra: [] });
+function obsLeitura(c, extra) {
+  const o = [];
+  if (c.sci) o.push(c.sci + ' linha(s) com matrícula em notação científica (ex.: 1,01E+08), ilegíveis. Salve a coluna Matrícula como número inteiro ou texto');
+  if (c.vazia) o.push(c.vazia + ' linha(s) sem matrícula');
+  if (c.semMes) o.push(c.semMes + ' linha(s) com mês não reconhecido');
+  return o.concat(extra || []);
+}
+function somar(tipo, c) {
+  const d = DIAG[tipo]; d.linhas = (d.linhas || 0) + c.linhas; d.sci = (d.sci || 0) + c.sci; d.semMes = (d.semMes || 0) + c.semMes;
+  d.amostra = (d.amostra || []).concat(c.amostra).slice(0, 5);
+  d.casam = d.casam || new Set(); c.casam.forEach(x => d.casam.add(x));
+}
+const LEITORES = {
+  async impl(l) {
+    const m = l.d.map, st = { lidas: 0, obs: [] }, c = novoC(); let dup = 0, semData = 0;
+    await lerAba(l.x, l.aba.path, (r, n) => {
+      if (n <= l.d.hdr) return true;
+      const mat = lerMat(r[m.mat], c); if (!mat) return true;
+      const os = r[m.os] != null ? String(r[m.os]) : null;
+      if (os && ESTADO.osVistas.has(os)) { dup++; return true; }
+      if (os) ESTADO.osVistas.add(os);
+      const ym = toYm(r[m.data]) || (m.mes != null ? toYm(r[m.mes]) : null); if (!ym) { semData++; return true; }
+      st.lidas++; c.linhas++;
+      let o = ESTADO.impl.get(mat);
+      if (!o) { o = { mat, ym, cidade: String(r[m.cidade] ?? '').trim(), sup: String(r[m.sup] ?? '').trim(), servico: m.servico != null ? String(r[m.servico] ?? '') : '', eco: 0, nOS: 0, data: null }; ESTADO.impl.set(mat, o); }
+      else if (ym < o.ym) o.ym = ym;
+      const dt = toData(r[m.data]); if (dt && (!o.data || dt < o.data)) o.data = dt;
+      o.nOS++; o.eco += m.eco != null ? toNum(r[m.eco]) : 1;
+      if (m.subcat != null) setSub(mat, r[m.subcat], 1, ym);
+      return true;
+    });
+    st.obs = obsLeitura(c, [dup ? dup + ' OS repetida(s) ignorada(s)' : '', semData ? semData + ' linha(s) sem data reconhecida' : ''].filter(Boolean));
+    somar('impl', c); return st;
+  },
+  async fat(l) {
+    const m = l.d.map, st = { lidas: 0, obs: [] }, c = novoC(); let ligNova = 0;
+    const direta = new Set(CONFIG.classeDireta), sac = new Set(CONFIG.situacoesSac);
+    if (m.liq != null) ESTADO.temLiq = true;
+    const num = (r, k) => m[k] != null ? toNum(r[m[k]]) : 0;
+    await lerAba(l.x, l.aba.path, (r, n) => {
+      if (n <= l.d.hdr) return true;
+      const D = ESTADO.desc;
+      if (m.total != null && (r[m.total] === true || norm(r[m.total]) === 'true')) { D.total++; return true; }   // linha de total geral
+      const cls = norm(r[m.classe]); if (cls === '' || cls === '0') { D.classe0++; return true; }                    // total sem abertura
+      const cid = m.cidade != null ? norm(r[m.cidade]) : ''; if (m.cidade != null && (!cid || cid === '0')) { D.semCidade++; return true; }
+      const ym = toYm(r[m.ym]); if (!ym) { c.semMes++; D.semMes++; return true; }
+      const sit = String(r[m.sit] ?? '').trim(), ok = sac.has(norm(sit));
+      const bd = direta.has(cls) ? num(r, 'dirA') + num(r, 'dirE') : 0, bi = num(r, 'indAgua') + num(r, 'indEsg'), bm = bd + bi, lm = num(r, 'liq');
+      const mat = lerMat(r[m.mat], c);
+      if (!mat) { D.semMat.n++; D.semMat.b += bm; D.semMat.l += lm; if (toMat(r[m.mat]) === 'CIENTIFICA') D.sci++; return true; }   // só soma linha com matrícula
+      D.somadas++;
+      if (!ESTADO.cls.has(cls)) ESTADO.cls.set(cls, String(r[m.classe]).trim());
+      const key = ym + '|' + cid + '|' + cls; let g = ESTADO.agg.get(key);
+      if (!g) { g = { ym, cid, cls, gb: 0, gl: 0, ab: 0, al: 0, gd: 0, gi: 0, ad: 0, ai: 0, gda: 0, gia: 0, ada: 0, aia: 0, gde: 0, gie: 0, ade: 0, aie: 0 }; ESTADO.agg.set(key, g); }
+      const da = direta.has(cls) ? num(r, 'dirA') : 0, ia = num(r, 'indAgua'), de = direta.has(cls) ? num(r, 'dirE') : 0, ie = num(r, 'indEsg');
+      g.gb += bm; g.gl += lm; g.gd += bd; g.gi += bi; g.gda += da; g.gia += ia; g.gde += de; g.gie += ie; if (ok) { g.ade += de; g.aie += ie; g.ab += bm; g.al += lm; g.ad += bd; g.ai += bi; g.ada += da; g.aia += ia; }
+      st.lidas++; c.linhas++;
+      if (!ESTADO.impl.has(mat)) return true;
+      c.casam.add(mat); if (m.subcat != null) setSub(mat, r[m.subcat], 3, ym);
+      let F = ESTADO.fat.get(mat); if (!F) { F = { bill: false, valor: 0, billYm: null, dirYm: null, st: new Map(), nok: new Map(), lastYm: '', lastSit: '' }; ESTADO.fat.set(mat, F); }
+      if (sit) { let s = F.st.get(ym); if (!s) { s = new Set(); F.st.set(ym, s); } s.add(norm(sit)); if (ym >= F.lastYm) { F.lastYm = ym; F.lastSit = sit; } }
+      { if (!F.mes) F.mes = new Map(); let mm = F.mes.get(ym); if (!mm) { mm = { ok: { da: 0, de: 0, ia: 0, ie: 0 }, nok: { da: 0, de: 0, ia: 0, ie: 0 } }; F.mes.set(ym, mm); }
+        const z = ok ? mm.ok : mm.nok; if (direta.has(cls)) { z.da += num(r, 'dirA'); z.de += num(r, 'dirE'); } z.ia += num(r, 'indAgua'); z.ie += num(r, 'indEsg'); }
+      if (!ok) { const kq = ym + '|' + cid + '|' + cls; let q = F.nok.get(kq); if (!q) { q = { ym, cid, cidade: m.cidade != null ? String(r[m.cidade]).trim() : '', cls, b: 0, l: 0, d: 0, i: 0, da: 0, ia: 0, sit: '' }; F.nok.set(kq, q); } q.b += bm; q.l += lm; q.d += bd; q.i += bi; q.da += da; q.ia += ia; q.sit = sit; }
+      if (direta.has(cls) && num(r, 'dirA') > 0 && ym >= ESTADO.impl.get(mat).ym && (!F.dirYm || ym < F.dirYm)) F.dirYm = ym;   // 1º faturamento direto de água a partir do mês da implantação
+      if (cls === CONFIG.classeLigacaoAgua) {
+        if (!F.lig) F.lig = new Map(); let lg = F.lig.get(ym); if (!lg) { lg = { ok: 0, nok: 0 }; F.lig.set(ym, lg); } lg[ok ? 'ok' : 'nok'] += num(r, 'indAgua');
+        ligNova++;
+        const v = num(r, 'indAgua');
+        if (v > 0) { F.bill = true; F.valor += v; if (!F.billYm || ym < F.billYm) F.billYm = ym; }
+      }
+      return true;
+    });
+    const ex = [];
+    if (m.liq == null) ex.push('Coluna R__Faturamento_total_liquido ausente: a visão líquida do faturamento fica indisponível');
+    if (ESTADO.impl.size && !c.casam.size) ex.push('Nenhuma matrícula implantada foi encontrada neste arquivo');
+    else if (ESTADO.impl.size && !ligNova) ex.push('Nenhuma linha de matrícula implantada com DSC_CLASSE Ligações de Água');
+    st.obs = obsLeitura(c, ex); somar('fat', c); return st;
+  },
+  async ult(l) {   // planilha com o último contrato (SEQ_RESPONSAVEL) de cada matrícula
+    const m = l.d.map, st = { lidas: 0, obs: [] }, c = novoC();
+    await lerAba(l.x, l.aba.path, (r, n) => {
+      if (n <= l.d.hdr) return true;
+      const mat = lerMat(r[m.mat], c); if (!mat) return true;
+      if (m.flag != null) { const f = norm(r[m.flag]); if (f && !['sim', 's', '1', 'true', 'x'].includes(f)) return true; }   // se houver a coluna ULTIMO_CONTRATO, vale só a linha marcada
+      const seq = normContr(r[m.seq]); if (!seq) return true;
+      st.lidas++; c.linhas++; if (ESTADO.impl.has(mat)) c.casam.add(mat);
+      ESTADO.ult.set(mat, seq);
+      return true;
+    });
+    st.obs = obsLeitura(c, ESTADO.impl.size && !c.casam.size ? ['Nenhuma matrícula implantada foi encontrada neste arquivo'] : []); return st;
+  },
+  async arrf(l) {   // CSV/TXT da fonte: Nº Ligação, Data Crédito, Val. Autenticado (e Utilização (Sub. Categ.))
+    const m = l.d.map, st = { lidas: 0, obs: [] }, c = novoC(); let negat = 0;
+    const ymCred = v => { const t = String(v ?? '').trim(); let k;
+      if ((k = /^(\d{1,2})\/(\d{1,2})\/(\d{2})(?!\d)/.exec(t))) return '20' + k[3] + '-' + pad2(k[2]);   // 02/10/26
+      return toYm(v); };
+    await lerAba(l.x, l.aba.path, (r, n) => {
+      if (n <= l.d.hdr) return true;
+      const mat = lerMat(r[m.mat], c); if (!mat) return true;
+      st.lidas++; c.linhas++;
+      if (!ESTADO.impl.has(mat)) return true;
+      c.casam.add(mat);
+      const ym = ymCred(r[m.data]); if (!ym) { c.semMes++; return true; }
+      if (m.sub != null) setSub(mat, r[m.sub], 2, ym);
+      const v = toNum(r[m.val]); if (v < 0) negat++;
+      let A = ESTADO.arr.get(mat); if (!A) { A = { payYm: null }; ESTADO.arr.set(mat, A); }
+      if (v > 0 && (!A.payYm || ym < A.payYm)) A.payYm = ym;   // pagou: Val. Autenticado maior que zero no mês da Data Crédito
+      if (v > 0) { if (!A.last || ym > A.last) A.last = ym; (A.meses || (A.meses = new Set())).add(ym); }
+      A.tot = (A.tot || 0) + v; A.nLin = (A.nLin || 0) + 1;
+      if (v > 0 && m.contr != null) {   // matrícula + contrato: guarda os contratos que pagaram e o 1º mês pago no último contrato
+        const ct = normContr(r[m.contr]); if (ct) { if (!A.contr) A.contr = new Set(); A.contr.add(ct);
+          const u = ESTADO.ult.get(mat); if (u && ct === u && (!A.payUltYm || ym < A.payUltYm)) A.payUltYm = ym; }
+      }
+      return true;
+    });
+    const ex = [];
+    if (ESTADO.impl.size && !c.casam.size) ex.push('Nenhuma matrícula implantada foi encontrada neste arquivo');
+    if (negat) ex.push(negat + ' linha(s) com valor negativo (estorno) não contam como pagamento');
+    st.obs = obsLeitura(c, ex); somar('arr', c); return st;
+  },
+  async arr(l) {
+    const m = l.d.map, st = { lidas: 0, obs: [] }, c = novoC(); let comPag = 0;
+    await lerAba(l.x, l.aba.path, (r, n) => {
+      if (n <= l.d.hdr) return true;
+      const mat = lerMat(r[m.mat], c); if (!mat) return true;
+      st.lidas++; c.linhas++;
+      if (!ESTADO.impl.has(mat)) return true;
+      c.casam.add(mat);
+      const ym = toYm(r[m.mes]); if (!ym) { c.semMes++; return true; }
+      if (m.subcat != null) setSub(mat, r[m.subcat], 2, ym);
+      const pagou = toNum(r[m.arr]) > 0 || (m.dias != null && toNum(r[m.dias]) > 0);
+      let A = ESTADO.arr.get(mat); if (!A) { A = { payYm: null }; ESTADO.arr.set(mat, A); }
+      if (pagou && (!A.payYm || ym < A.payYm)) { if (!A.payYm) comPag++; A.payYm = ym; }
+      if (pagou) { if (!A.last || ym > A.last) A.last = ym; (A.meses || (A.meses = new Set())).add(ym); }
+      return true;
+    });
+    const ex = [];
+    if (ESTADO.impl.size && !c.casam.size) ex.push('Nenhuma matrícula implantada foi encontrada neste arquivo');
+    st.obs = obsLeitura(c, ex); somar('arr', c); return st;
+  }
+};
+
+function cruzar() {
+  const sac = new Set(CONFIG.situacoesSac); ESTADO.AJ = [];
+  ESTADO.LIN = [...ESTADO.impl.values()].map(o => {
+    const F = ESTADO.fat.get(o.mat), A = ESTADO.arr.get(o.mat);
+    const payYm = A ? A.payYm : null, ultC = ESTADO.ult.get(o.mat) || '', contrPag = A && A.contr ? [...A.contr].join(', ') : '', payUltYm = A && A.payUltYm ? A.payUltYm : null;
+    const pagUlt = !payYm ? 'Não pagou' : !ultC ? 'Sem último contrato na planilha' : !contrPag ? 'Sem contrato na arrecadação' : payUltYm ? 'Sim' : 'Não';
+    let cat = 'np', sitAtual = F ? F.lastSit : '';
+    if (payYm) {
+      if (!F || !F.st.size) cat = 'semfat';
+      else {
+        let ok = false; for (const [ym, set] of F.st) if (ym >= payYm && [...set].some(s => sac.has(s))) { ok = true; break; }
+        if (sac.has(norm(F.lastSit))) ok = true;   // situação mais recente na base já é Ativa Faturando ou Cortada
+        cat = ok ? 'sac' : 'fora';
+      }
+    }
+    if (payYm && F && !sac.has(norm(F.lastSit))) for (const q of F.nok.values()) if (q.ym >= payYm && Math.max(q.b, q.l, q.d, q.i) > 0) ESTADO.AJ.push({ mat: o.mat, cidade: q.cidade || o.cidade, cid: q.cid, cls: q.cls, sup: q.cid ? supDaCidade(q.cid) : o.sup, ym: q.ym, payYm, b: Math.max(0, q.b), l: Math.max(0, q.l), d: Math.max(0, q.d), i: Math.max(0, q.i), da: Math.max(0, q.da), ia: Math.max(0, q.ia), sit: q.sit });   // ajuste só soma: cancelamento da matrícula no mês não entra negativo
+    return { ...o, bill: !!(F && F.bill), valor: F ? F.valor : 0, billYm: F ? F.billYm : null, dirYm: F ? F.dirYm : null, mes: F && F.mes ? F.mes : null, lig: F && F.lig ? F.lig : null, sts: F ? F.st : null, sitOk: !!(F && sac.has(norm(F.lastSit))), payYm, sitAtual, cat, ultC, contrPag, payUltYm, pagUlt, lastPayYm: A && A.last || null, mesesPag: A && A.meses ? A.meses.size : 0, totArr: A && A.nLin ? A.tot : null };
+  }).sort((a, b) => a.ym < b.ym ? -1 : a.ym > b.ym ? 1 : 0);
+}
+
+/* =====================================================================
+   TELA
+   ===================================================================== */
+function renderDesc() {
+  const D = ESTADO.desc, tem = ESTADO.agg.size > 0 || D.semMat.n > 0;
+  $('#boxDesc').classList.toggle('oculto', !tem); if (!tem) return;
+  let sb = 0, sl = 0; for (const e of ESTADO.agg.values()) { sb += e.gb; sl += e.gl; }
+  const lin = (nome, n, b, l, cls) => '<tr class="' + (cls || '') + '"><td style="text-align:left">' + nome + '</td><td class="n">' + fInt(n) + '</td><td class="n">' + (b == null ? '-' : fMoeda(b)) + '</td><td class="n">' + (l == null ? '-' : fMoeda(l)) + '</td></tr>';
+  $('#tabDesc').innerHTML = '<thead><tr><th>Linhas do faturamento</th><th class="n">Quantidade</th><th class="n">Bruto</th><th class="n">Líquido</th></tr></thead><tbody>' +
+    lin('Somadas no resumo (com matrícula)', D.somadas, sb, sl, 'linha-total') +
+    lin('Descartadas: sem matrícula' + (D.sci ? ' (' + fInt(D.sci) + ' em notação científica)' : ''), D.semMat.n, D.semMat.b, D.semMat.l) +
+    lin('Descartadas: linha de total do arquivo', D.total) + lin('Descartadas: classe 0 ou vazia', D.classe0) +
+    lin('Descartadas: sem cidade', D.semCidade) + lin('Descartadas: mês não reconhecido', D.semMes) + '</tbody>';
+}
+function renderDiag() {
+  const I = ESTADO.impl.size; $('#boxDiag').classList.toggle('oculto', !I && !DIAG.impl.linhas);
+  const nPag = [...ESTADO.arr.values()].filter(a => a.payYm).length;
+  const lin = (nome, lidas, casam, amostra, obs) => '<tr><td>' + nome + '</td><td class="n">' + fInt(lidas) + '</td><td class="n">' + casam + '</td><td>' + esc(amostra || '-') + '</td><td>' + esc(obs) + '</td></tr>';
+  const d = DIAG;
+  $('#tabDiag').innerHTML = '<thead><tr><th>Planilha</th><th class="n">Linhas lidas</th><th class="n">Matrículas que casam com as implantadas</th><th>Amostra de matrículas lidas</th><th>Observação</th></tr></thead><tbody>' +
+    lin('Implantações', d.impl.linhas || 0, fInt(I) + ' (base)', (d.impl.amostra || []).join(', '), '') +
+    lin('Faturamento', d.fat.linhas || 0, fInt(d.fat.casam ? d.fat.casam.size : 0) + ' de ' + fInt(I), (d.fat.amostra || []).join(', '), d.fat.semMes ? d.fat.semMes + ' linha(s) sem mês reconhecido' : '') +
+    lin('Arrecadação', d.arr.linhas || 0, fInt(d.arr.casam ? d.arr.casam.size : 0) + ' de ' + fInt(I) + ', ' + fInt(nPag) + ' com pagamento', (d.arr.amostra || []).join(', '), d.arr.semMes ? d.arr.semMes + ' linha(s) sem mês reconhecido' : '') + '</tbody>';
+}
+function renderValidacao() {
+  $('#boxVal').classList.remove('oculto');
+  const rot = { ok: 'OK', aviso: 'Atenção', erro: 'Erro' };
+  $('#tabVal').innerHTML = '<thead><tr><th>Arquivo</th><th>Aba</th><th>Tipo identificado</th><th class="n">Linhas</th><th>Situação</th><th>Observação</th></tr></thead><tbody>' +
+    ESTADO.val.map(v => '<tr><td>' + esc(v.arquivo) + '</td><td>' + esc(v.aba) + '</td><td>' + (v.tipo ? esc(TIPOS[v.tipo].nome) : 'Não reconhecido') + '</td><td class="n">' + fInt(v.linhas) + '</td><td><span class="tag ' + v.status + '">' + rot[v.status] + '</span></td><td>' + esc(v.obs) + '</td></tr>').join('') + '</tbody>';
+  $('#notaVal').textContent = ESTADO.avisos.join(' ');
+}
+
+/* ---------- filtros com várias opções: o <select multiple> guarda o estado; nenhuma marcada = todos ---------- */
+function preencher(sel, valores, rotulo, fmt) {
+  const atual = new Set([...sel.selectedOptions].map(o => o.value));
+  sel.innerHTML = valores.map(v => '<option value="' + esc(v) + '"' + (atual.has(v) ? ' selected' : '') + '>' + esc(fmt ? fmt(v) : v) + '</option>').join('');
+  sel.dataset.todos = rotulo; msRotulo(sel);
+}
+function fs(id, f) {   // Set dos valores marcados, ou null quando é tudo
+  const sel = $('#' + id), v = [...sel.selectedOptions].map(o => f ? f(o.value) : o.value);
+  return v.length && v.length < sel.options.length ? new Set(v) : null;
+}
+function msRotulo(sel) {
+  const b = sel.parentNode.querySelector('.ms-btn'); if (!b) return;
+  const m = [...sel.selectedOptions], n = sel.options.length;
+  b.firstChild.textContent = !m.length || m.length === n ? (sel.dataset.todos || 'Todos') : m.length === 1 ? m[0].textContent : m.length + ' selecionados';
+}
+function msMontar(id) {
+  const sel = $('#' + id), box = document.createElement('div'); box.className = 'ms';
+  box.innerHTML = '<button type="button" class="ms-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="' + id + '-rot ' + id + '-btn" id="' + id + '-btn"><span>Todos</span></button>';
+  sel.after(box); const btn = box.firstChild; let pop = null;
+  const fechar = () => { if (!pop) return; pop.remove(); pop = null; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', fora); };
+  const fora = e => { if (!box.contains(e.target)) fechar(); };
+  const desenhar = q => {
+    const ops = [...sel.options], vis = ops.filter(o => !q || norm(o.textContent).includes(norm(q))), marc = ops.filter(o => o.selected).length, tudo = !marc || marc === ops.length;
+    pop.querySelector('.ms-lista').innerHTML = '<label class="ms-op ms-todos"><input type="checkbox" data-v="*"' + (tudo ? ' checked' : '') + '>Selecionar todos</label>' +
+      vis.map(o => '<label class="ms-op"><input type="checkbox" data-v="' + esc(o.value) + '"' + (tudo || o.selected ? ' checked' : '') + '>' + esc(o.textContent) + '</label>').join('');
+  };
+  btn.onclick = () => {
+    if (pop) return fechar();
+    pop = document.createElement('div'); pop.className = 'ms-pop'; pop.setAttribute('role', 'dialog');
+    pop.innerHTML = (sel.options.length > 8 ? '<input type="search" placeholder="Buscar" aria-label="Buscar opção">' : '') + '<div class="ms-lista"></div>';
+    box.appendChild(pop); btn.setAttribute('aria-expanded', 'true'); desenhar('');
+    const busca = pop.querySelector('input[type=search]'); if (busca) { busca.oninput = () => desenhar(busca.value); busca.focus(); }
+    pop.onchange = e => {
+      const v = e.target.dataset.v, ops = [...sel.options], tudo = !ops.some(o => o.selected) || ops.every(o => o.selected);
+      if (v === '*') ops.forEach(o => o.selected = false);                     // marcar ou desmarcar todos volta para "todos"
+      else {
+        if (tudo) ops.forEach(o => o.selected = true);                         // saindo do "todos": parte de tudo marcado
+        ops.find(o => o.value === v).selected = e.target.checked;
+        if (ops.every(o => o.selected) || !ops.some(o => o.selected)) ops.forEach(o => o.selected = false);
+      }
+      desenhar(busca ? busca.value : ''); msRotulo(sel); sel.dispatchEvent(new Event('change'));
+    };
+    setTimeout(() => document.addEventListener('mousedown', fora));
+  };
+  box.onkeydown = e => { if (e.key === 'Escape' && pop) { fechar(); btn.focus(); } };
+}
+['fMes', 'fSup', 'fCid', 'fCls'].forEach(msMontar);
+function renderAnalise() {
+  const L = ESTADO.LIN; const caixas = ['boxAnalise', 'boxMes', 'boxIndA', 'boxJornada', 'boxSup', 'boxLista'];
+  if (!L.length) renderFat();
+  caixas.forEach(i => $('#' + i).classList.toggle('oculto', !L.length)); $('#vazio').classList.toggle('oculto', !!L.length); $('#vazio2').classList.toggle('oculto', !!L.length);
+  if (!L.length) return;
+  preencher($('#fMes'), [...new Set(L.map(x => x.ym))].sort(), 'Todos os meses', labelYm);
+  preencher($('#fSup'), [...new Set(L.map(x => x.sup))].sort(), 'Todas');
+  preencher($('#fCid'), [...new Set(L.map(x => x.cidade))].sort(), 'Todas');
+  aplicar();
+}
+/* ---------- gráficos: implantação, 1º faturamento e 1º pagamento ---------- */
+const difMes = (a, b) => { const [y1, m1] = a.split('-').map(Number), [y2, m2] = b.split('-').map(Number); return (y2 - y1) * 12 + (m2 - m1); };
+function mediana(v) { if (!v.length) return null; const o = [...v].sort((p, q) => p - q), h = o.length >> 1; return o.length % 2 ? o[h] : (o[h - 1] + o[h]) / 2; }
+const fMeses = n => n == null ? '-' : n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + (n === 1 ? ' mês' : ' meses');
+function dicaGraf(box, html, ev) {
+  let t = box.querySelector('.graf-tip'); if (!t) { t = document.createElement('div'); t.className = 'graf-tip'; box.appendChild(t); }
+  if (!html) { t.remove(); return; }
+  t.innerHTML = html; const rb = box.getBoundingClientRect();
+  let x = ev.clientX - rb.left + 12; if (x + t.offsetWidth > rb.width) x = ev.clientX - rb.left - t.offsetWidth - 12;
+  t.style.left = Math.max(0, x) + 'px'; t.style.top = (ev.clientY - rb.top - t.offsetHeight - 8) + 'px';
+}
+function ligarDicas(el, dicas, specs) {
+  el.querySelectorAll('.hit').forEach(h => {
+    if (specs) { h.style.cursor = 'pointer'; h.onclick = () => abrirGen(specs[+h.dataset.i]); }
+    h.onmousemove = e => dicaGraf(el.parentNode, dicas[+h.dataset.i], e);
+    h.onmouseleave = () => dicaGraf(el.parentNode, '');
+  });
+}
+function eixoY(W, ml, mt, ph, max, fmt) {
+  let g = ''; for (let k = 0; k <= 4; k++) { const v = max * k / 4, y = mt + ph - ph * k / 4;
+    g += '<line x1="' + ml + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + (k ? '#eef2f6' : '#cbd5e1') + '"/><text x="' + (ml - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + fmt(v) + '</text>'; }
+  return g;
+}
+function graficoCoorte(el, rows, teste, cor, rotSim, rotNao) {   // barras por mês de implantação: implantadas x etapa, com % embaixo
+  const coh = new Map(); for (const x of rows) { let o = coh.get(x.ym); if (!o) { o = { ym: x.ym, n: 0, p: 0, L: [] }; coh.set(x.ym, o); } o.n++; o.L.push(x); if (teste(x)) o.p++; }
+  const C = [...coh.values()].sort((a, b) => a.ym < b.ym ? -1 : 1), n = Math.max(1, C.length);
+  const ml = 44, mt = 10, W2 = 1200, H2 = 260, mb2 = 44, ph2 = H2 - mt - mb2, pw2 = W2 - ml, mx2 = Math.max(1, ...C.map(o => o.n));
+  const pot2 = Math.pow(10, Math.floor(Math.log10(mx2 / 4))), top2 = [1, 2, 2.5, 5, 10].map(k => k * pot2).find(k => k * 4 >= mx2) * 4;
+  const bw2 = pw2 / n, bar2 = Math.min(34, (bw2 - 12) / 2);
+  let g2 = eixoY(W2, ml, mt, ph2, top2, v => fInt(Math.round(v))), d2 = [];
+  const barra = (x, v, c) => { const h = ph2 * v / top2, y = mt + ph2 - h, rr = Math.min(4, h, bar2 / 2); return h > 0 ? '<path d="M' + x + ',' + (mt + ph2) + 'V' + (y + rr) + 'q0,-' + rr + ' ' + rr + ',-' + rr + 'H' + (x + bar2 - rr) + 'q' + rr + ',0 ' + rr + ',' + rr + 'V' + (mt + ph2) + 'Z" fill="' + c + '"/>' : ''; };
+  C.forEach((o, i) => {
+    const cx = ml + i * bw2 + bw2 / 2, x0 = cx - bar2 - 1;
+    g2 += barra(x0, o.n, 'var(--g-fat)') + barra(x0 + bar2 + 2, o.p, cor);
+    g2 += '<text x="' + cx + '" y="' + (H2 - 26) + '" text-anchor="middle">' + labelYm(o.ym) + '</text>';
+    g2 += '<text x="' + cx + '" y="' + (H2 - 8) + '" text-anchor="middle" style="fill:var(--marinho);font-weight:600">' + fPct(o.p, o.n) + '</text>';
+    g2 += '<rect class="hit" data-i="' + i + '" x="' + (ml + i * bw2) + '" y="' + mt + '" width="' + bw2 + '" height="' + ph2 + '"/>';
+    d2.push('<b>' + labelYm(o.ym) + '</b><br>Implantadas: ' + fInt(o.n) + '<br>' + rotSim + ': ' + fInt(o.p) + ' (' + fPct(o.p, o.n) + ')<br>' + rotNao + ': ' + fInt(o.n - o.p));
+  });
+  DADOS_GRAF.set(el, [['Mês da implantação', 'Implantadas', rotSim, rotNao, '% ' + rotSim.toLowerCase()]].concat(C.map(o => [labelYm(o.ym), o.n, o.p, o.n - o.p, fPct(o.p, o.n)])));
+  el.innerHTML = '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" role="img" aria-label="Implantadas e ' + rotSim.toLowerCase() + ' por mês de implantação">' + g2 + '</svg>';
+  ligarDicas(el, d2.map(t => t + '<br><i>Clique para ver as matrículas</i>'), C.map(o => ({ titulo: 'Implantadas (' + rotSim.toLowerCase() + ' primeiro)', grupo: 'Implantadas em ' + labelYm(o.ym), rows: [...o.L].sort((a, b) => teste(b) - teste(a)) })));
+}
+function renderIndA(rows) {
+  const M = new Map(), novo = ym => ({ ym, n: 0, tot: 0, mi: 0, ms: 0, sac: 0, fora: 0, foraPag: 0, L: [] });
+  for (const x of rows) {
+    let o = M.get(x.ym); if (!o) { o = novo(x.ym); M.set(x.ym, o); } o.n++; o.L.push(x);
+    if (!x.mes) continue;
+    for (const v of x.mes.values()) o.tot += v.ok.ia + v.nok.ia;
+    const a = x.mes.get(x.ym); if (a) o.mi += a.ok.ia + a.nok.ia;
+    const R = proxYm(x.ym), b = x.mes.get(R);
+    if (b) { o.ms += b.ok.ia + b.nok.ia; o.sac += b.ok.ia; o.fora += b.nok.ia; if (x.payYm && x.payYm <= R) o.foraPag += b.nok.ia; }
+  }
+  const L = [...M.values()].sort((a, b) => a.ym < b.ym ? -1 : 1), T = novo('');
+  L.forEach(o => { for (const k in o) if (k !== 'ym' && k !== 'L') T[k] += o[k]; T.L.push(...o.L); });
+  const ia = (x, ym, q) => { const v = x.mes && x.mes.get(ym); return v ? (q === 'ok' ? v.ok.ia : q === 'nok' ? v.nok.ia : v.ok.ia + v.nok.ia) : 0; };
+  const V = {
+    n: ['Matrículas implantadas', null, null],
+    tot: ['Indireta água total', x => { let t = 0; if (x.mes) for (const v of x.mes.values()) t += v.ok.ia + v.nok.ia; return t; }, 'Indireta água (todos os meses)'],
+    mi: ['Indireta água no mês da implantação', x => ia(x, x.ym), 'Indireta no mês da implantação'],
+    ms: ['Indireta água no mês seguinte', x => ia(x, proxYm(x.ym)), 'Indireta no mês seguinte'],
+    sac: ['Mês seguinte: no SAC', x => ia(x, proxYm(x.ym), 'ok'), 'Indireta no SAC'],
+    fora: ['Mês seguinte: fora do SAC', x => ia(x, proxYm(x.ym), 'nok'), 'Indireta fora do SAC'],
+    foraPag: ['Mês seguinte: fora do SAC e já pagaram', x => x.payYm && x.payYm <= proxYm(x.ym) ? ia(x, proxYm(x.ym), 'nok') : 0, 'Indireta fora do SAC']
+  };
+  const cel = (o, k, txt, cls) => { const [tit, fn, rot] = V[k], rows = fn ? o.L.filter(x => fn(x) > 0) : o.L;
+    return genCel('indA:' + (o.ym || 'tot') + ':' + k, txt, { titulo: tit, grupo: o.ym ? 'Implantadas em ' + labelYm(o.ym) : 'Todos os meses de implantação', rows, valor: fn, valorRot: rot }, cls); };
+  const lin = (rot, o, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + rot + '</td>' + cel(o, 'n', fInt(o.n)) + cel(o, 'tot', fMoeda(o.tot)) + cel(o, 'mi', fMoeda(o.mi)) + cel(o, 'ms', fMoeda(o.ms)) +
+    cel(o, 'sac', fMoeda(o.sac)) + cel(o, 'fora', fMoeda(o.fora)) + cel(o, 'foraPag', fMoeda(o.foraPag), 'dest-l') + '</tr>';
+  $('#tabIndA').innerHTML = '<thead><tr><th rowspan="2">Mês da implantação</th><th class="n" rowspan="2">Matrículas implantadas</th><th class="n" rowspan="2">Indireta água total</th><th class="n" rowspan="2">No mês da implantação</th><th colspan="4">No mês seguinte</th></tr>' +
+    '<tr class="header-sub"><th class="n">Total</th><th class="n">No SAC</th><th class="n">Fora do SAC</th><th class="n">Fora do SAC e já pagaram</th></tr></thead><tbody>' +
+    L.map(o => lin(labelYm(o.ym) + ' <span class="sub-mes">(seguinte: ' + labelYm(proxYm(o.ym)) + ')</span>', o)).join('') + lin('Total', T, 'linha-total') + '</tbody>';
+}
+/* ---------- Excel (.xlsx) feito no navegador, com JSZip: uma aba por lista, cabeçalho fixo e filtro ---------- */
+function colLetra(i) { let t = ''; i++; while (i) { const m = (i - 1) % 26; t = String.fromCharCode(65 + m) + t; i = Math.floor((i - 1) / 26); } return t; }
+async function gerarXlsx(abas) {
+  const xe = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const z = new JSZip(), nomes = abas.map((a, i) => xe(a.nome.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Aba ' + (i + 1)));
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + abas.map((a, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  z.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + nomes.map((n, i) => '<sheet name="' + n + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>');
+  z.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + abas.map((a, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (abas.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1A2740"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+  abas.forEach((a, i) => {
+    const L = a.linhas, nc = L[0].length, w = L[0].map((h, j) => Math.min(48, Math.max(10, String(h).length + 2, ...L.slice(1, 200).map(l => String(l[j] ?? '').length + 2))));
+    const linhas = L.map((l, ri) => '<row r="' + (ri + 1) + '">' + l.map((v, ci) => {
+      const ref = colLetra(ci) + (ri + 1);
+      if (v == null || v === '') return '';
+      if (typeof v === 'number' && Number.isFinite(v)) return '<c r="' + ref + '"' + (ri ? (Number.isInteger(v) ? '' : ' s="2"') : ' s="1"') + '><v>' + v + '</v></c>';
+      return '<c r="' + ref + '" t="inlineStr"' + (ri ? '' : ' s="1"') + '><is><t xml:space="preserve">' + xe(v) + '</t></is></c>';
+    }).join('') + '</row>').join('');
+    z.file('xl/worksheets/sheet' + (i + 1) + '.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + w.map((x, j) => '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + x + '" customWidth="1"/>').join('') + '</cols><sheetData>' + linhas + '</sheetData><autoFilter ref="A1:' + colLetra(nc - 1) + L.length + '"/></worksheet>');
+  });
+  return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression: 'DEFLATE' });
+}
+/* analítico por matrícula: todos os campos que o painel usa para montar as telas */
+let AJMAT = null;   // ajuste do SAC por matrícula, montado no primeiro download
+function camposMatricula(x) {
+  const R = proxYm(x.ym), lig = (ym, q) => { const g = x.lig && x.lig.get(ym); return g ? (q ? g[q] : g.ok + g.nok) : 0; };
+  let ligTot = 0; if (x.lig) for (const g of x.lig.values()) ligTot += g.ok + g.nok;
+  let fatTot = 0; if (x.mes) for (const v of x.mes.values()) for (const k of ['da', 'de', 'ia', 'ie']) fatTot += v.ok[k] + v.nok[k];
+  const sR = x.sts && x.sts.get(R), aj = (AJMAT || (AJMAT = ESTADO.AJ.reduce((m, a) => m.set(a.mat, (m.get(a.mat) || 0) + a.b), new Map()))).get(x.mat) || 0;
+  const dBr = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '', ym = v => v ? labelYm(v) : '';
+  return [
+    ['Matrícula', x.mat], ['Subcategoria', subDe(x.mat)], ['Cidade', x.cidade], ['Superintendência', x.sup],
+    ['Data da implantação (1ª OS)', dBr(x.data)], ['Mês da implantação', ym(x.ym)], ['Qtde OS', x.nOS || 0], ['Economias', x.eco || 0],
+    ['Faturada (ligação de água)', x.bill ? 'Sim' : 'Não'], ['Mês do 1º faturamento da ligação', ym(x.billYm)], ['Indireta da ligação: total (todos os meses)', ligTot],
+    ['Indireta da ligação no mês da implantação', lig(x.ym)], ['Indireta da ligação no mês seguinte', lig(R)], ['Indireta da ligação no mês seguinte: reconhecida', lig(R, 'ok')], ['Indireta da ligação no mês seguinte: não reconhecida', lig(R, 'nok')],
+    ['Mês do 1º faturamento direto de água', ym(x.dirYm)], ['Meses até o 1º faturamento direto de água', x.dirYm ? difMes(x.ym, x.dirYm) : ''],
+    ['Pagou', x.payYm ? 'Sim' : 'Não'], ['Mês do 1º pagamento', ym(x.payYm)], ['Mês do último pagamento', ym(x.lastPayYm)], ['Meses até o 1º pagamento', x.payYm ? difMes(x.ym, x.payYm) : ''],
+    ['Meses com pagamento', x.mesesPag || 0], ['Total arrecadado (Val. Autenticado)', x.totArr == null ? '' : x.totArr],
+    ['Último contrato (SEQ_RESPONSAVEL)', x.ultC || ''], ['Contrato(s) que pagaram', x.contrPag || ''], ['Arrecadação do último contrato', x.pagUlt || ''], ['Mês do 1º pagamento no último contrato', ym(x.payUltYm)],
+    ['Situação mais recente na base', x.sitAtual || ''], ['Situação no mês seguinte à implantação', sR ? [...sR].map(t => t.replace(/^./, c => c.toUpperCase())).join(', ') : ''],
+    ['Classificação SAC', ROT_CAT[x.cat] || ''], ['Faturamento bruto total (todos os meses)', fatTot], ['Ajuste do SAC (bruto, todos os meses)', aj]
+  ];
+}
+function abaMatriculas(nome, rows, extra) {   // extra: [[coluna, x => valor], ...] colunas próprias do gráfico, antes das demais
+  const ex = extra || [], cab = ex.map(e => e[0]).concat(camposMatricula(rows[0] || ESTADO.LIN[0]).map(c => c[0]));
+  return { nome, linhas: [cab].concat(rows.map(x => ex.map(e => e[1](x)).concat(camposMatricula(x).map(c => c[1])))) };
+}
+const faixa = n => n == null || n === '' ? '' : n >= 6 ? '6 ou mais' : String(Math.max(0, n));
+const ANALITICO_GRAF = {
+  grafCoorteFat: () => abaMatriculas('Faturamento direto por mês', filtrado(), [['Barra azul: implantada', () => 'Sim'], ['Barra verde: já faturada (direto água)', x => x.dirYm ? 'Sim' : 'Não']]),
+  grafCoorte: () => abaMatriculas('Pagamento por mês', filtrado(), [['Barra azul: implantada', () => 'Sim'], ['Barra laranja: já pagou', x => x.payYm ? 'Sim' : 'Não']]),
+  grafLag: () => abaMatriculas('Meses até cada etapa', filtrado(), [['Faixa: meses até o 1º faturamento direto', x => x.dirYm ? faixa(difMes(x.ym, x.dirYm)) : 'Sem faturamento direto'], ['Faixa: meses até o 1º pagamento', x => x.payYm ? faixa(difMes(x.ym, x.payYm)) : 'Não pagou']])
+};
+async function baixarXlsx(abas, nome) { baixarBlob(await gerarXlsx(abas), nome + '_' + new Date().toISOString().slice(0, 10) + '.xlsx'); }
+/* ---------- download dos quadros: cada tabela, gráfico e cartão vira CSV, do jeito que está na tela ---------- */
+const DADOS_GRAF = new WeakMap();
+function celTxt(t) {   // valor pronto para o Excel em português: tira R$, setas e espaços; mantém vírgula decimal e %
+  t = String(t ?? '').replace(/\s+/g, ' ').trim().replace(/^[▲▼]\s*/, '');
+  if (/^-?R\$\s?-?[\d.]+(,\d+)?$/.test(t)) t = t.replace(/R\$\s?/, '');
+  return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+function linhasTabela(tb) {
+  const out = [];
+  for (const tr of tb.rows) { const l = []; for (const c of tr.cells) { const n = c.colSpan || 1; for (let i = 0; i < n; i++) l.push(i ? '' : c.textContent); } out.push(l); }
+  return out;
+}
+function linhasQuadro(card) {   // junta tudo o que o quadro mostra: cartões, gráficos e tabelas, em blocos com título
+  const out = [], tit = (card.querySelector('h2, summary') || {}).textContent || '';
+  out.push([tit.trim()]);
+  const bloco = (nome, linhas) => { if (!linhas.length) return; out.push([]); if (nome) out.push([nome]); out.push(...linhas); };
+  const kp = [...card.querySelectorAll('.kpi')].map(k => [k.querySelector('.rot')?.textContent, k.querySelector('.val')?.textContent, k.querySelector('.sub')?.textContent]);
+  bloco('Indicadores', kp.length ? [['Indicador', 'Valor', 'Detalhe']].concat(kp) : []);
+  const ek = [...card.querySelectorAll('.exec-kpis > div')].map(k => [...k.children].map(c => c.textContent));
+  bloco('Indicadores', ek);
+  const fc = [...card.querySelectorAll('.f-card')].map(k => [k.querySelector('.f-l')?.textContent, k.querySelector('.f-n')?.textContent, k.querySelector('.f-v')?.textContent || '', k.querySelector('.f-nota')?.textContent]);
+  bloco('Cartões', fc.length ? [['Cartão', 'Quantidade', 'Valor', 'Nota']].concat(fc) : []);
+  for (const f of card.querySelectorAll('figure.graf')) { const d = f.querySelector('[id]'); bloco(f.querySelector('figcaption')?.textContent, d && DADOS_GRAF.get(d) || []); }
+  for (const tb of card.querySelectorAll('table')) {
+    let h = tb.previousElementSibling; while (h && !/^H3$/.test(h.tagName) && h.tagName !== 'TABLE') h = h.previousElementSibling;
+    bloco(h && h.tagName === 'H3' ? h.textContent : '', linhasTabela(tb));
+  }
+  return out;
+}
+const csvLinhas = linhas => '﻿' + linhas.map(l => l.map(celTxt).join(';')).join('\r\n');
+const nomeArq = t => norm(t).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || 'quadro';
+function baixarBlob(blob, nome) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function quadrosComDados() { return [...document.querySelectorAll('.card[id]')].filter(c => !/^vazio|^boxBaixar$/.test(c.id) && !c.classList.contains('oculto') && c.querySelector('table, figure.graf, .kpi, .f-card, .exec-kpis')); }
+function botoesDownload() {
+  for (const f of document.querySelectorAll('figure.graf')) {
+    const d = f.querySelector('[id]'); if (!d || !ANALITICO_GRAF[d.id] || f.querySelector('.btn-graf')) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-graf'; b.textContent = '⬇ Excel por matrícula'; b.title = 'Baixar as matrículas deste gráfico, com todos os campos';
+    b.onclick = async () => { b.disabled = true; try { await baixarXlsx([ANALITICO_GRAF[d.id]()], 'sac_' + nomeArq(f.querySelector('figcaption').textContent)); } finally { b.disabled = false; } };
+    f.querySelector('figcaption').appendChild(b);
+  }
+  for (const c of document.querySelectorAll('.card[id]')) {
+    if (/^vazio|^boxBaixar$/.test(c.id) || c.querySelector(':scope > .btn-quadro')) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-quadro'; b.title = 'Baixar os dados deste quadro (CSV)'; b.setAttribute('aria-label', 'Baixar os dados deste quadro em CSV'); b.textContent = '⬇ CSV';
+    b.onclick = e => { e.preventDefault(); e.stopPropagation(); const l = linhasQuadro(c); baixarBlob(new Blob([csvLinhas(l)], { type: 'text/csv;charset=utf-8' }), 'sac_' + nomeArq(l[0][0]) + '.csv'); };
+    const ct = c.querySelector(':scope > .card-titulo');
+    if (ct) { b.classList.add('em-titulo'); (ct.querySelector('.acoes-seg, .acoes-exec') || ct).appendChild(b); } else c.prepend(b);
+  }
+}
+function renderJornada(rows) {
+  const lagF = [], lagP = [], B = 7, cF = Array(B).fill(0), cP = Array(B).fill(0), LB = Array.from({ length: B }, () => new Set());
+  for (const x of rows) {
+    if (x.dirYm) { const d = Math.max(0, difMes(x.ym, x.dirYm)); lagF.push(d); cF[Math.min(d, B - 1)]++; LB[Math.min(d, B - 1)].add(x); }
+    if (x.payYm) { const d = Math.max(0, difMes(x.ym, x.payYm)); lagP.push(d); cP[Math.min(d, B - 1)]++; LB[Math.min(d, B - 1)].add(x); }
+  }
+  $('#notaJornada').textContent = 'Mediana até o 1º faturamento direto de água: ' + fMeses(mediana(lagF)) + ' (' + fInt(lagF.length) + ' de ' + fInt(rows.length) + ' implantadas). Mediana até o 1º pagamento: ' + fMeses(mediana(lagP)) + ' (' + fInt(lagP.length) + ' pagaram). Mês 0 é o próprio mês da implantação.';
+  // barras agrupadas por defasagem
+  const W = 560, H = 230, ml = 44, mt = 10, mb = 28, pw = W - ml, ph = H - mt - mb, max = Math.max(1, ...cF, ...cP), pot = Math.pow(10, Math.floor(Math.log10(max / 4))), passoY = [1, 2, 2.5, 5, 10].map(k => k * pot).find(k => k * 4 >= max), top = passoY * 4;
+  const bw = pw / B, bar = Math.min(22, (bw - 14) / 2), rot = i => i === B - 1 ? (B - 1) + '+' : String(i);
+  let g = eixoY(W, ml, mt, ph, top, v => fInt(Math.round(v))), dicas = [];
+  for (let i = 0; i < B; i++) {
+    const x0 = ml + i * bw + (bw - 2 * bar - 2) / 2;
+    [[cF[i], 'var(--g-dir)', 0], [cP[i], 'var(--g-pag)', 1]].forEach(([v, cor, k]) => {
+      const h = ph * v / top, x = x0 + k * (bar + 2), y = mt + ph - h;
+      if (h > 0) g += '<path d="M' + x + ',' + (mt + ph) + 'V' + (y + Math.min(4, h)) + 'q0,-' + Math.min(4, h) + ' ' + Math.min(4, bar / 2) + ',-' + Math.min(4, h) + 'H' + (x + bar - Math.min(4, bar / 2)) + 'q' + Math.min(4, bar / 2) + ',0 ' + Math.min(4, bar / 2) + ',' + Math.min(4, h) + 'V' + (mt + ph) + 'Z" fill="' + cor + '"/>';
+    });
+    g += '<text x="' + (ml + i * bw + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + rot(i) + '</text>';
+    g += '<rect class="hit" data-i="' + i + '" x="' + (ml + i * bw) + '" y="' + mt + '" width="' + bw + '" height="' + ph + '"/>';
+    dicas.push('<b>' + (i === B - 1 ? (B - 1) + ' meses ou mais' : i === 0 ? 'No mês da implantação' : i + (i === 1 ? ' mês' : ' meses') + ' depois') + '</b><br>1º faturamento direto de água: ' + fInt(cF[i]) + ' (' + fPct(cF[i], lagF.length) + ')<br>1º pagamento: ' + fInt(cP[i]) + ' (' + fPct(cP[i], lagP.length) + ')');
+  }
+  DADOS_GRAF.set($('#grafLag'), [['Meses depois da implantação', 'Matrículas com 1º faturamento direto de água', 'Matrículas com 1º pagamento']].concat(cF.map((v, i) => [i === B - 1 ? (B - 1) + ' ou mais' : String(i), v, cP[i]])));
+  const el1 = $('#grafLag'); el1.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Quantidade de matrículas por meses entre implantação, 1º faturamento e 1º pagamento">' + g + '</svg>';
+  ligarDicas(el1, dicas.map(t => t + '<br><i>Clique para ver as matrículas</i>'), LB.map((st, i) => ({ titulo: '1º faturamento direto ou 1º pagamento ' + (i === B - 1 ? (B - 1) + ' meses ou mais' : i + (i === 1 ? ' mês' : ' meses')) + ' depois da implantação', grupo: 'Meses depois da implantação: ' + (i === B - 1 ? (B - 1) + '+' : i), rows: [...st] })));
+  graficoCoorte($('#grafCoorte'), rows, x => !!x.payYm, 'var(--g-pag)', 'Já pagaram', 'Ainda não pagaram');
+  graficoCoorte($('#grafCoorteFat'), rows, x => !!x.dirYm, 'var(--g-dir)', 'Já faturadas (direto água)', 'Ainda sem faturamento direto');
+}
+/* ---------- resumo executivo para a diretoria ---------- */
+const pp = (a, b) => b ? (a / b * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '-';
+const proxYm = ym => { const [a, m] = ym.split('-').map(Number); return m === 12 ? (a + 1) + '-01' : a + '-' + String(m + 1).padStart(2, '0'); };
+const COLS_EXEC = [['da', 'Direta de água'], ['de', 'Direta de esgoto'], ['ia', 'Indireta de água'], ['ie', 'Indireta de esgoto']];
+function renderExec() {
+  const tem = ESTADO.LIN.length > 0;
+  $('#boxExec').classList.toggle('oculto', !tem); $('#vazio4').classList.toggle('oculto', tem);
+  if (!tem) return;
+  const b = fs('fSup'), c = fs('fCid'), base = ESTADO.LIN.filter(x => (!b || b.has(x.sup)) && (!c || c.has(x.cidade)));
+  const meses = [...new Set(ESTADO.LIN.map(x => x.ym))].sort(), fatMeses = new Set([...ESTADO.agg.values()].map(e => e.ym));
+  const sel = $('#execMes'), atual = sel.value;
+  sel.innerHTML = meses.map(m => '<option value="' + m + '">' + labelYm(m) + ' (faturamento de ' + labelYm(proxYm(m)) + (fatMeses.has(proxYm(m)) ? '' : ', ainda sem dados') + ')</option>').join('');
+  sel.value = meses.includes(atual) ? atual : ([...meses].reverse().find(m => fatMeses.has(proxYm(m))) || meses[meses.length - 1]);
+  const M = sel.value, R = proxYm(M), L = base.filter(x => x.ym === M);
+  const sac = new Set(CONFIG.situacoesSac), z = () => ({ da: 0, de: 0, ia: 0, ie: 0 }), V = z(), G = z(), H = z();
+  const ligV = (x, ym, q) => { const g = x.lig && x.lig.get(ym); return g ? (q ? g[q] : g.ok + g.nok) : 0; };
+  const sitEm = (x, ym) => { const t = x.sts && x.sts.get(ym); return t && t.size ? [...t].map(v => v.replace(/^./, c => c.toUpperCase())).join(', ') : ''; };
+  const COLS_LIG = [['Indireta ligação ' + labelYm(M), x => ligV(x, M), 1], ['Indireta ligação ' + labelYm(R), x => ligV(x, R), 1], ['Situação em ' + labelYm(R), x => sitEm(x, R)]];
+  let P = 0, A = 0, Q = 0, Qv = 0, Qs = 0; EXECQ = []; const LP = [], LA = [], LQ = [], LQv = [], LQs = [];
+  for (const x of L) {
+    if (!x.payYm || x.payYm > R) continue;                                  // pagou até o mês do faturamento
+    P++; LP.push(x);
+    const ss = x.sts && x.sts.get(R), noSac = !!ss && [...ss].some(t => sac.has(t));   // situação no mês do faturamento
+    if (noSac) { A++; LA.push(x); continue; }
+    Q++; LQ.push(x);
+    const v = ligV(x, R); V.ia += v;   // análise só na indireta de água da classe Ligações de Água
+    if (v > 0) { Qv++; LQv.push(x); } else { Qs++; LQs.push(x); }
+    EXECQ.push({ mat: x.mat, cidade: x.cidade, sup: x.sup, ym: x.ym, payYm: x.payYm, ref: R, sit: ss && ss.size ? [...ss][0].replace(/^./, c => c.toUpperCase()) : '', v });
+  }
+  EXECQ.sort((p, q) => q.v - p.v);
+  for (const e of ESTADO.agg.values()) if (e.ym === R) {   // faturamento bruto total da base no mês, sem filtro nenhum
+    G.da += e.gda; G.de += e.gde; G.ia += e.gia; G.ie += e.gie; H.da += e.ada; H.de += e.ade; H.ia += e.aia; H.ie += e.aie;
+  }
+  const soma = o => o.da + o.de + o.ia + o.ie, N = L.length, vt = soma(V);
+  const fatR = x => ligV(x, R);
+  const ex = (id, txt, tit, rows, valor) => '<span class="' + genAttr('exec:' + id, { titulo: tit, grupo: 'Implantadas em ' + labelYm(M), rows: valor ? [...rows].sort((a, b) => fatR(b) - fatR(a)) : rows, cols: COLS_LIG }).slice(1) + '">' + txt + '</span>';
+  EXECSPEC = { titulo: 'Pagaram e estão fora da auditoria', grupo: 'Implantadas em ' + labelYm(M), rows: [...LQ].sort((a, b) => fatR(b) - fatR(a)), cols: COLS_LIG };
+  const filtros = [['fSup', 'Superintendência'], ['fCid', 'Cidade']].map(([id, n]) => { const f = fs(id); return f ? n + ': ' + [...f].join(', ') : ''; }).filter(Boolean).join('; ');
+  $('#execTitulo').textContent = 'Resumo executivo: implantações de ' + labelYm(M) + ' e impacto no faturamento de ' + labelYm(R);
+  $('#execVer').disabled = !Q;
+  let h = '<div class="exec-kpis">' +
+    '<div><small>1. Ligações implantadas em ' + labelYm(M) + '</small><strong>' + ex('N', fInt(N), 'Ligações implantadas', L) + '</strong><span class="sub-k">ligações executadas no mês</span></div>' +
+    '<div><small>2. Pagaram até ' + labelYm(R) + '</small><strong>' + ex('P', fInt(P), 'Pagaram até ' + labelYm(R), LP) + '</strong><span class="sub-k">' + pp(P, N) + ' das implantadas</span></div>' +
+    '<div><small>3. Pagaram e não estão como Ativa Faturando ou Cortada</small><strong class="dest">' + ex('Q', fInt(Q), 'Pagaram e estão fora da auditoria', LQ, 1) + '</strong><span class="sub-k">' + pp(Q, P) + ' das que pagaram</span></div>' +
+    '<div><small>4. Indireta da ligação em ' + labelYm(R) + ' fora do SAC</small><strong class="dest">' + ex('V', fMoeda(vt), 'Impacto no faturamento', LQv, 1) + '</strong><span class="sub-k">indireta de água (Ligações de Água) das matrículas do passo 3</span></div></div>';
+  if (filtros) h += '<p>' + esc(filtros) + '.</p>';
+  if (!fatMeses.has(R)) h += '<p class="dest">A base de faturamento ainda não tem ' + labelYm(R) + '. O impacto fica zerado até o arquivo desse mês entrar na pasta.</p>';
+  h += '<p>Em ' + labelYm(M) + ' implantamos <b>' + fInt(N) + '</b> ligações. Até ' + labelYm(R) + ', <b>' + fInt(P) + '</b> já pagaram. Dessas ' + fInt(P) + ', ' + fInt(A) + (A === 1 ? ' está' : ' estão') + ' como Ativa Faturando ou Cortada e ' + (A === 1 ? 'entra' : 'entram') + ' no SAC, e <span class="dest">' + fInt(Q) + '</span> ' + (Q === 1 ? 'não está' : 'não estão') + '. ' +
+    'A indireta de água da ligação em ' + labelYm(R) + ' ' + (Q === 1 ? 'dessa matrícula' : 'dessas matrículas') + ' é de <span class="dest">' + fMoeda(vt) + '</span>: é o valor que entra no faturamento do SAC quando a situação ' + (Q === 1 ? 'dela' : 'delas') + ' for corrigida.</p>';
+  h += '<h3>Do implantado ao impacto</h3><table><thead><tr><th>Etapa</th><th>Ligações</th><th>% das implantadas</th><th>% das que pagaram</th></tr></thead><tbody>' +
+    '<tr><td>Ligações implantadas em ' + labelYm(M) + '</td><td>' + ex('tN', fInt(N), 'Ligações implantadas', L) + '</td><td>' + pp(N, N) + '</td><td>-</td></tr>' +
+    '<tr><td>Pagaram até ' + labelYm(R) + '</td><td>' + ex('tP', fInt(P), 'Pagaram até ' + labelYm(R), LP) + '</td><td>' + pp(P, N) + '</td><td>' + pp(P, P) + '</td></tr>' +
+    '<tr><td>Dessas, já estão como Ativa Faturando ou Cortada</td><td>' + ex('tA', fInt(A), 'Pagaram e estão como Ativa Faturando ou Cortada', LA, 1) + '</td><td>' + pp(A, N) + '</td><td>' + pp(A, P) + '</td></tr>' +
+    '<tr class="tot"><td>Dessas, não estão (fora da auditoria)</td><td>' + ex('tQ', fInt(Q), 'Pagaram e estão fora da auditoria', LQ, 1) + '</td><td>' + pp(Q, N) + '</td><td>' + pp(Q, P) + '</td></tr>' +
+    '<tr><td>Fora da auditoria e com indireta da ligação em ' + labelYm(R) + '</td><td>' + ex('tQv', fInt(Qv), 'Fora da auditoria e com faturamento', LQv, 1) + '</td><td>' + pp(Qv, N) + '</td><td>' + pp(Qv, P) + '</td></tr>' +
+    '<tr><td>Fora da auditoria e sem indireta da ligação em ' + labelYm(R) + '</td><td>' + ex('tQs', fInt(Qs), 'Fora da auditoria e sem faturamento', LQs) + '</td><td>' + pp(Qs, N) + '</td><td>' + pp(Qs, P) + '</td></tr></tbody></table>';
+  // amostra: só as implantadas no mês; indireta de água da classe Ligações de Água no mês da implantação e no seguinte
+  const amo = grupo => { const o = { n: grupo.length, m: 0, r: 0, rec: 0, nrec: 0, L: grupo };
+    for (const x of grupo) { o.m += ligV(x, M); o.r += ligV(x, R); o.rec += ligV(x, R, 'ok'); o.nrec += ligV(x, R, 'nok'); } return o; };
+  const LnP = L.filter(x => !(x.payYm && x.payYm <= R)), aP = amo(LP), aN = amo(LnP), aT = amo(L);
+  const cx = (id, txt, tit, rows, fn) => '<td><span class="' + genAttr('exec:' + id, { titulo: tit, grupo: 'Implantadas em ' + labelYm(M), rows: fn ? rows.filter(x => fn(x) > 0).sort((a, b) => fn(b) - fn(a)) : rows, cols: COLS_LIG }).slice(1) + '">' + txt + '</span></td>';
+  const lA = (id, rot, a, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + rot + '</td>' + cx(id + 'n', fInt(a.n), rot, a.L) +
+    cx(id + 'm', fMoeda(a.m), rot + ': indireta em ' + labelYm(M), a.L, x => ligV(x, M)) +
+    cx(id + 'r', fMoeda(a.r), rot + ': indireta em ' + labelYm(R), a.L, x => ligV(x, R)) +
+    cx(id + 'k', fMoeda(a.rec), rot + ': reconhecido em ' + labelYm(R), a.L, x => ligV(x, R, 'ok')) +
+    cx(id + 'x', '<span class="dest">' + fMoeda(a.nrec) + '</span>', rot + ': não reconhecido em ' + labelYm(R), a.L, x => ligV(x, R, 'nok')) + '</tr>';
+  h += '<h3>Indireta de água da ligação (DSC_CLASSE Ligações de Água): ' + labelYm(M) + ' e ' + labelYm(R) + '</h3>' +
+    '<table><thead><tr><th>Ligações implantadas em ' + labelYm(M) + '</th><th>Matrículas</th><th>Indireta em ' + labelYm(M) + ' (mês da implantação)</th><th>Indireta em ' + labelYm(R) + ' (mês seguinte)</th><th>Reconhecido em ' + labelYm(R) + '</th><th>Não reconhecido em ' + labelYm(R) + '</th></tr></thead><tbody>' +
+    lA('p', 'Pagaram até ' + labelYm(R), aP) + lA('np', 'Não pagaram até ' + labelYm(R), aN) + lA('t', 'Total', aT, 'tot') + '</tbody></table>';
+  h += '<p>Das ligações que pagaram, a indireta de água da ligação em ' + labelYm(R) + ' soma ' + fMoeda(aP.r) + ': ' + fMoeda(aP.rec) + ' reconhecidos na visão da auditoria e <span class="dest">' + fMoeda(aP.nrec) + '</span> não reconhecidos, porque a linha não estava como Ativa Faturando nem Cortada.</p>';
+  h += '<p>Como ler: a análise usa só as ligações implantadas em ' + labelYm(M) + ', não a base inteira de faturamento. Pagou é ter arrecadação até ' + labelYm(R) + '. Os valores são só o faturamento bruto indireto de água nas linhas de DSC_CLASSE Ligações de Água. Reconhecido é o valor em linhas com situação Ativa Faturando ou Cortada. Clique nos números para ver as matrículas.</p>';
+  $('#execTexto').innerHTML = h;
+}
+let EXECQ = [];
+function abrirDrillExec() {
+  DRILL = { rows: EXECQ, todos: false, modo: 'exec', grupo: EXECQ.length ? 'Implantadas em ' + labelYm(EXECQ[0].ym) : '', metrica: 'Fora da auditoria' };
+  $('#drillSub').textContent = DRILL.grupo; $('#drillBusca').value = '';
+  $('#drillFundo').classList.remove('oculto'); $('#drill').classList.remove('oculto');
+  desenharDrill(); $('#drillFechar').focus();
+}
+function desenharExec() {
+  const rows = drillFiltrado(), lim = DRILL.todos ? rows.length : 100, ref = rows.length ? labelYm(rows[0].ref) : '';
+  $('#drillTitulo').textContent = 'Pagaram e fora da auditoria: ' + fMoeda(rows.reduce((a, x) => a + x.v, 0));
+  $('#drillTab').innerHTML = '<thead><tr><th>Matrícula</th><th>Subcategoria</th><th>Cidade</th><th>Sup</th><th>Implantação</th><th>1º pagamento</th><th>Situação em ' + ref + '</th><th class="n">Faturado em ' + ref + '</th></tr></thead><tbody>' +
+    rows.slice(0, lim).map(x => '<tr><td>' + x.mat + '</td><td>' + esc(subDe(x.mat) || '-') + '</td><td>' + esc(x.cidade) + '</td><td>' + esc(x.sup) + '</td><td>' + labelYm(x.ym) + '</td><td>' + labelYm(x.payYm) + '</td><td>' + esc(x.sit || 'Sem linha no mês') + '</td><td class="n">' + fMoeda(x.v) + '</td></tr>').join('') + '</tbody>';
+  $('#drillCont').textContent = fInt(rows.length) + ' de ' + fInt(DRILL.rows.length);
+  const mais = $('#drillMais'); mais.classList.toggle('oculto', rows.length <= 100);
+  mais.textContent = DRILL.todos ? 'Mostrar só as 100 primeiras' : 'Mostrar todas (' + fInt(rows.length) + ')';
+}
+/* ---------- funil da ligação: implantadas, com indireta, reconhecidas pelo SAC e pagas não reconhecidas ---------- */
+const MES_EXT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesExt = ym => { const [a, m] = ym.split('-'); return MES_EXT[+m - 1] + '/' + a; };
+function renderFunil() {
+  const tem = ESTADO.LIN.length > 0;
+  $('#boxFunil').classList.toggle('oculto', !tem); $('#vazio5').classList.toggle('oculto', tem);
+  if (!tem) return;
+  const b = fs('fSup'), c = fs('fCid'), base = ESTADO.LIN.filter(x => (!b || b.has(x.sup)) && (!c || c.has(x.cidade)));
+  const meses = [...new Set(ESTADO.LIN.map(x => x.ym))].sort(), sel = $('#funMes'), atual = sel.value;
+  sel.innerHTML = meses.map(m => '<option value="' + m + '">' + labelYm(m) + '</option>').join('');
+  sel.value = meses.includes(atual) ? atual : ([...meses].reverse().find(m => ESTADO.LIN.some(x => x.ym === m && x.bill)) || meses[meses.length - 1]);
+  const M = sel.value, L = base.filter(x => x.ym === M);
+  const tot = (x, q) => { let v = 0; if (x.lig) for (const g of x.lig.values()) v += q ? g[q] : g.ok + g.nok; return v; };   // indireta de água da classe Ligações de Água, todos os meses
+  const fat = L.filter(x => tot(x) > 0), rec = fat.filter(x => x.sitOk), nrec = fat.filter(x => !x.sitOk && x.payYm);   // reconhecida: situação atual Ativa Faturando ou Cortada
+  const soma = rows => rows.reduce((a, x) => a + tot(x), 0), vFat = soma(fat), vRec = soma(rec), vNrec = soma(nrec);
+  const COLS = [['Indireta da ligação', x => tot(x), 1], ['1º pagamento', x => x.payYm ? labelYm(x.payYm) : '']];
+  const grupo = 'Implantadas em ' + labelYm(M);
+  let ultMes = M; for (const e of ESTADO.agg.values()) if (e.ym > ultMes) ultMes = e.ym; for (const x of nrec) if (x.payYm > ultMes) ultMes = x.payYm;
+  const mesesPag = []; for (let k = nrec.some(x => x.payYm <= M) ? M : proxYm(M); k <= ultMes; k = proxYm(k)) mesesPag.push(k);
+  if (!mesesPag.length) mesesPag.push(proxYm(M));
+  const muitos = mesesPag.length > 3;   // com mais de 3 meses, a abertura mensal desce para uma grade própria
+  const spec = (id, titulo, rows, comValor) => genAttr('funil:' + id, { titulo, grupo, rows, cols: comValor ? [] : COLS, valor: comValor ? x => tot(x) : null, valorRot: 'Indireta da ligação' });
+  // composição das reconhecidas: situação na base e se pagaram
+  const gr = new Map(); for (const x of rec) { const k = (x.sitAtual || 'Reconhecida') + (x.payYm ? '' : ', sem pagamento'); gr.set(k, (gr.get(k) || 0) + 1); }
+  const comp = !gr.size ? '-' : gr.size === 1 ? [...gr.keys()][0] : [...gr].sort((p, q) => q[1] - p[1]).map(([k, n]) => fInt(n) + ' ' + k).join(' · ');
+  const filtrou = !!(b || c);
+  const card = (cls, id, titulo, rows, q, n, rot, valor, nota) => '<div class="f-card' + (cls ? ' ' + cls : '') + spec(id, titulo, rows, q) + '"><div class="f-n">' + fInt(n) + '</div><div class="f-l">' + rot + '</div>' + (valor == null ? '' : '<div class="f-v">' + fMoeda(valor) + '</div>') + '<div class="f-nota">' + esc(nota) + '</div></div>';
+  const seta = '<div class="f-seta" aria-hidden="true">❯</div>';
+  $('#funilTitulo').textContent = 'Ligações implantadas em ' + mesExt(M) + ' · faturamento indireto de ligação';
+  $('#funilCorpo').innerHTML =
+    card('', 'N', 'Ligações implantadas', L, false, L.length, 'implantações de ligações executadas', null, (filtrou ? 'Base filtrada' : 'Base total') + ' · ' + labelYm(M)) + seta +
+    card('', 'F', 'Ligações com faturamento indireto', fat, true, fat.length, fat.length === 1 ? 'ligação com faturamento indireto' : 'ligações com faturamento indireto', vFat, 'Faturamento indireto total') + seta +
+    card('', 'R', 'Ligações reconhecidas pelo SAC', rec, true, rec.length, rec.length === 1 ? 'ligação reconhecida pelo SAC' : 'ligações reconhecidas pelo SAC', vRec, comp) + seta +
+    (muitos ? '' : mesesPag.map((k, i) => { const g = nrec.filter(x => i ? x.payYm === k : x.payYm <= k), nm = MES_EXT[+k.slice(5) - 1] + (!i && nrec.some(x => x.payYm < k) ? ' ou antes' : '');
+      return card('escuro', 'P' + k, 'Pagaram em ' + labelYm(k) + ' e não foram reconhecidos', g, true, g.length, (g.length === 1 ? 'cliente pagou' : 'clientes pagaram') + ' em ' + nm + (k.slice(0, 4) !== M.slice(0, 4) ? '/' + k.slice(0, 4) : ''), soma(g), 'Não reconhecidos: deveriam estar no SAC de ' + nm); }).join(''));
+  const muitosHtml = !muitos ? '' : '<div class="f-total">' + card('escuro', 'Ptot', 'Pagaram e não foram reconhecidos', nrec, true, nrec.length, nrec.length === 1 ? 'cliente pagou e não foi reconhecido' : 'clientes pagaram e não foram reconhecidos', vNrec, 'Abertura por mês do 1º pagamento abaixo') + '</div>';
+  if (muitos) $('#funilCorpo').innerHTML += muitosHtml;
+  $('#funilCorpo').style.gridTemplateColumns = muitos ? 'repeat(3, minmax(0, 1fr) auto) minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr) auto) ' + mesesPag.map(() => 'minmax(0, 1fr)').join(' ');
+  $('#funilMeses').classList.toggle('oculto', !muitos);
+  $('#funilMeses').innerHTML = !muitos ? '' : '<p class="f-meses-tit">Pagaram e não foram reconhecidos, por mês do 1º pagamento</p><div class="f-meses">' + mesesPag.map((k, i) => { const g = nrec.filter(x => i ? x.payYm === k : x.payYm <= k), nm = MES_EXT[+k.slice(5) - 1] + (!i && nrec.some(x => x.payYm < k) ? ' ou antes' : '');
+      return card('escuro compacto' + (g.length ? '' : ' vazio'), 'P' + k, 'Pagaram em ' + labelYm(k) + ' e não foram reconhecidos', g, true, g.length, (g.length === 1 ? 'cliente pagou' : 'clientes pagaram') + ' em ' + nm + (k.slice(0, 4) !== M.slice(0, 4) ? '/' + k.slice(0, 4) : ''), soma(g), 'Deveriam estar no SAC de ' + nm); }).join('') + '</div>';
+  const sobra = fat.length - rec.length - nrec.length;
+  const sup = [...new Set(base.map(x => x.sup).filter(Boolean))];
+  $('#funilRodape').textContent = 'Águas do Rio • ' + (sup.length === 1 ? 'Superintendência ' + sup[0] : 'Todas as superintendências');
+  $('#funilNota').textContent = 'Faturamento indireto: indireta de água das linhas de DSC_CLASSE Ligações de Água, em todos os meses. Reconhecida: situação atual da matrícula na base (último mês) é Ativa Faturando ou Cortada. Já pagaram: arrecadação na planilha de arrecadação. ' +
+    (sobra > 0 ? 'As outras ' + fInt(sobra) + (sobra === 1 ? ' ligação' : ' ligações') + ' com faturamento indireto (' + fMoeda(vFat - vRec - vNrec) + ') ainda não pagaram e não estão reconhecidas. ' : '') + 'Clique em um cartão para ver as matrículas.';
+}
+$('#funMes').onchange = renderFunil;
+$('#execMes').onchange = renderExec;
+let EXECSPEC = null;
+$('#execVer').onclick = () => abrirGen(EXECSPEC);
+$('#execImprimir').onclick = () => window.print();
+$('#execCopiar').onclick = async () => {
+  const el = $('#execTexto'), html = '<h2>' + esc($('#execTitulo').textContent) + '</h2>' + el.innerHTML.replace(/class="dest"/g, 'style="color:#C2560C;font-weight:600"').replace(/<thead><tr>/, '<thead><tr style="background:#1A2740;color:#fff">');
+  const txt = $('#execTitulo').textContent + '\n\n' + [...el.children].map(n => n.classList.contains('exec-kpis') ? [...n.children].map(d => d.children[0].textContent + ': ' + d.children[1].textContent).join('\n') : n.tagName === 'TABLE' ? [...n.rows].map(r => [...r.cells].map(c => c.textContent).join(' | ')).join('\n') : n.textContent).join('\n\n');
+  const b = $('#execCopiar');
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([txt], { type: 'text/plain' }) })]); b.textContent = 'Copiado'; }
+  catch { try { await navigator.clipboard.writeText(txt); b.textContent = 'Copiado'; } catch { b.textContent = 'Não foi possível copiar'; } }
+  setTimeout(() => b.textContent = 'Copiar texto', 1800);
+};
+function filtrado() {
+  const a = fs('fMes'), b = fs('fSup'), c = fs('fCid');
+  return ESTADO.LIN.filter(x => (!a || a.has(x.ym)) && (!b || b.has(x.sup)) && (!c || c.has(x.cidade)));
+}
+function resumir(rows) {
+  const r = { impl: rows.length, os: 0, bill: 0, valor: 0, pagou: 0, sac: 0, fora: 0, semfat: 0, np: 0 };
+  for (const x of rows) { r.os += x.nOS; if (x.bill) r.bill++; r.valor += x.valor; if (x.payYm) r.pagou++; r[x.cat]++; }
+  r.deveria = r.fora + r.semfat; return r;
+}
+function aplicar() {
+  renderFat();
+  const rows = filtrado(), t = resumir(rows);
+  renderIndA(rows); renderJornada(rows); renderExec(); renderFunil(); $('#boxBaixar').classList.remove('oculto');
+  $('#kpis').innerHTML = [
+    ['Implantações realizadas', fInt(t.impl), fInt(t.os) + ' OS no período', '', 'impl'],
+    ['Implantações faturadas', fInt(t.bill), fPct(t.bill, t.impl) + ' das implantadas', '', 'bill'],
+    ['Valor faturado (indireto água)', fMoeda(t.valor), 'Ligações de Água', '', 'bill'],
+    ['Clientes que pagaram', fInt(t.pagou), fPct(t.pagou, t.impl) + ' das implantadas', '', 'pagou'],
+    ['Pagaram e já estão no SAC', fInt(t.sac), 'Ativa Faturando ou Cortada', '', 'sac'],
+    ['Pagaram e deveriam estar no SAC', fInt(t.deveria), fInt(t.fora) + ' com base sem a situação, ' + fInt(t.semfat) + ' fora da base', 'neg', 'deveria']
+  ].map(k => '<div class="kpi drill ' + k[3] + '" role="button" tabindex="0" data-t="tot" data-k="" data-m="' + k[4] + '" title="Ver matrículas"><div class="rot">' + k[0] + '</div><div class="val">' + k[1] + '</div><div class="sub">' + k[2] + '</div></div>').join('');
+
+  const cab = '<thead><tr><th>@</th><th class="n">Implantadas</th><th class="n">Faturadas</th><th class="n">Valor faturado</th><th class="n">Pagaram</th><th class="n">No SAC</th><th class="n">Deveriam estar no SAC</th><th class="n">Não pagaram</th></tr></thead>';
+  const cel = (t, k, m, txt) => '<td class="n drill" role="button" tabindex="0" data-t="' + t + '" data-k="' + esc(k) + '" data-m="' + m + '" title="Ver matrículas">' + txt + '</td>';
+  const linha = (nome, r, cls, t, k) => '<tr class="' + (cls || '') + '"><td>' + esc(nome) + '</td>' + cel(t, k, 'impl', fInt(r.impl)) + cel(t, k, 'bill', fInt(r.bill)) + cel(t, k, 'bill', fMoeda(r.valor)) + cel(t, k, 'pagou', fInt(r.pagou)) + cel(t, k, 'sac', fInt(r.sac)) + cel(t, k, 'deveria', fInt(r.deveria)) + cel(t, k, 'np', fInt(r.np)) + '</tr>';
+  const agrupar = (tipo, chave, fmt, ord) => {
+    const g = new Map(); for (const x of rows) { const k = chave(x); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+    return [...g.keys()].sort(ord).map(k => linha(fmt(k), resumir(g.get(k)), '', tipo, k)).join('');
+  };
+  $('#tabMes').innerHTML = cab.replace('@', 'Mês') + '<tbody>' + agrupar('mes', x => x.ym, labelYm) + linha('Total', t, 'linha-total', 'tot', '') + '</tbody>';
+  $('#tabSup').innerHTML = cab.replace('@', 'Superintendência') + '<tbody>' + agrupar('sup', x => x.sup || '(sem sup)', s => s, (a, b) => a.localeCompare(b)) + linha('Total', t, 'linha-total', 'tot', '') + '</tbody>';
+
+  const lista = rows.filter(x => x.cat === 'fora' || x.cat === 'semfat');
+  const cat = { fora: 'Base sem Ativa Faturando/Cortada', semfat: 'Sem linha na base de faturamento' };
+  const lim = tudo ? lista.length : 15;
+  $('#tabLista').innerHTML = '<thead><tr><th>Matrícula</th><th>Subcategoria</th><th>Cidade</th><th>Sup</th><th>Implantação</th><th>1º pagamento</th><th>Último contrato pagou?</th><th class="n">Valor faturado</th><th>Situação atual na base</th><th>Motivo</th></tr></thead><tbody>' +
+    lista.slice(0, lim).map(x => '<tr><td>' + x.mat + '</td><td>' + esc(subDe(x.mat) || '-') + '</td><td>' + esc(x.cidade) + '</td><td>' + esc(x.sup) + '</td><td>' + labelYm(x.ym) + '</td><td>' + labelYm(x.payYm) + '</td><td>' + esc(x.pagUlt || '-') + '</td><td class="n">' + fMoeda(x.valor) + '</td><td>' + esc(x.sitAtual || '-') + '</td><td>' + cat[x.cat] + '</td></tr>').join('') + '</tbody>';
+  const mais = $('#btnMais'); mais.classList.toggle('oculto', lista.length <= 15);
+  mais.textContent = tudo ? 'Mostrar só os 15 primeiros' : 'Mostrar todos (' + fInt(lista.length) + ')';
+  $('#notaLista').textContent = fInt(lista.length) + ' matrícula(s)' + (tudo && lista.length > 2000 ? '. A tela mostra todas; o CSV traz o mesmo recorte.' : '.');
+}
+let tudo = false;
+
+/* ---------- resumo de faturamento: geral, auditoria hoje e auditoria corrigida ---------- */
+let FATMED = 'l', FATTIPO = 'tot', FATVIS = 'val';
+const fSinal = (p, casas) => (p > 0 ? '+' : '') + p.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }) + '%';
+function celDif(d) { return '<td class="n ' + (d < 0 ? 'neg' : '') + '">' + (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '') + fMoeda(Math.abs(d)) + '</td>'; }
+function celPct(d, base) { if (!base) return '<td class="n">-</td>'; const p = d / Math.abs(base) * 100; return '<td class="n ' + (d < 0 ? 'neg' : '') + '">' + fSinal(p, 1) + '</td>'; }
+function renderVariacao() {
+  const R = resumoFat(true), mes = fs('fMes');
+  const val = o => [o.ger, o.aud, o.aj, o.aud + o.aj];
+  const par = (a, b, rot, cls) => '<tr class="' + (cls || '') + '"><td>' + rot + '</td>' + val(b).map((v, i) => celDif(v - val(a)[i]) + celPct(v - val(a)[i], val(a)[i])).join('') + '</tr>';
+  const vazia = rot => '<tr><td>' + rot + '</td>' + '<td class="n">-</td>'.repeat(8) + '</tr>';
+  let linhas = R.map((o, i) => ({ o, i })).filter(x => !mes || mes.has(x.o.ym)).map(x => x.i ? par(R[x.i - 1], x.o, labelYm(x.o.ym) + ' contra ' + labelYm(R[x.i - 1].ym)) : vazia(labelYm(x.o.ym) + ' (primeiro mês)')).join('');
+  if (!mes && R.length > 1) linhas += par(R[0], R[R.length - 1], 'Período: ' + labelYm(R[0].ym) + ' até ' + labelYm(R[R.length - 1].ym), 'linha-total');
+  const grupo = t => '<th colspan="2">' + t + '</th>';
+  $('#tabFat').innerHTML = '<thead><tr><th rowspan="2">Mês contra o anterior</th>' + grupo('Faturamento geral') + grupo('Visão auditoria hoje') + grupo('Ajuste do SAC') + grupo('Visão auditoria corrigida') + '</tr><tr class="header-sub">' + '<th class="n">Dif. R$</th><th class="n">Dif. %</th>'.repeat(4) + '</tr></thead><tbody>' + linhas + '</tbody>';
+  $('#notaFat').textContent += ' Variação de cada mês contra o mês anterior da lista: ▼ é queda e ▲ é aumento.';
+}
+const CHAVES = { l: ['gl', 'al', 'l'], b: ['gb', 'ab', 'b'], dir: ['gd', 'ad', 'd'], ind: ['gi', 'ai', 'i'] };
+const medida = () => FATTIPO === 'tot' ? FATMED : FATTIPO;      // direto e indireto só existem no bruto
+const SUP_DRE = { 'Interior': ['APERIBE', 'CACHOEIRAS DE MACACU', 'CAMBUCI', 'CANTAGALO', 'CASIMIRO DE ABREU', 'CORDEIRO', 'DUAS BARRAS', 'ITAOCARA', 'MIRACEMA', 'RIO BONITO', 'S.FCO.DO ITABAPOANA', 'S.SEBASTIAO DO ALTO'],
+  'Leste': ['ITABORAI', 'MAGE', 'MARICA', 'RIO DE JANEIRO - A', 'RIO DE JANEIRO - B', 'SAO GONCALO', 'SAQUAREMA', 'TANGUA'] };
+function supDaCidade(cid) {
+  if (!supDaCidade.mapa) {
+    const mp = new Map(); for (const [sup, cs] of Object.entries(SUP_DRE)) cs.forEach(c => mp.set(norm(c), sup));
+    for (const o of ESTADO.impl.values()) if (o.cidade && o.sup) mp.set(norm(o.cidade), o.sup);   // o que vem das implantações prevalece
+    supDaCidade.mapa = mp;
+  }
+  return supDaCidade.mapa.get(cid) || '(sem sup)';
+}
+function ajusteFiltrado(semMes) {
+  const a = semMes ? null : fs('fMes'), b = fs('fSup', norm), c = fs('fCid', norm), k = fs('fCls');
+  // mesmo filtro do faturamento geral: cidade da linha de faturamento, sup dessa cidade e DSC_CLASSE
+  return ESTADO.AJ.filter(x => (!a || a.has(x.ym)) && (!k || k.has(x.cls)) && (!c || c.has(x.cid || norm(x.cidade))) && (!b || b.has(norm(x.cid ? supDaCidade(x.cid) : x.sup))));
+}
+function resumoFat(semMes) {
+  const a = semMes ? null : fs('fMes'), b = fs('fSup', norm), c = fs('fCid', norm), k = fs('fCls'), g = CHAVES[medida()];
+  const meses = new Map(), ev = ym => { let o = meses.get(ym); if (!o) { o = { ym, ger: 0, aud: 0, aj: 0, n: 0, mats: new Set() }; meses.set(ym, o); } return o; };
+  for (const e of ESTADO.agg.values()) {
+    if (a && !a.has(e.ym)) continue; if (k && !k.has(e.cls)) continue; if (c && !c.has(e.cid)) continue; if (b && !b.has(norm(supDaCidade(e.cid)))) continue;
+    const o = ev(e.ym); o.ger += e[g[0]]; o.aud += e[g[1]];
+  }
+  for (const x of ajusteFiltrado(semMes)) { const o = ev(x.ym); o.aj += x[g[2]]; o.n++; o.mats.add(x.mat); }
+  return [...meses.values()].sort((p, q) => p.ym < q.ym ? -1 : 1);
+}
+function renderFat() {
+  const tem = ESTADO.agg.size > 0;
+  $('#boxFat').classList.toggle('oculto', !tem); $('#vazio3').classList.toggle('oculto', tem);
+  if (!tem) return;
+  if (!ESTADO.temLiq && FATMED === 'l') FATMED = 'b';
+  const clsOrd = [...ESTADO.cls].sort((p, q) => p[1].localeCompare(q[1], 'pt-BR'));
+  preencher($('#fCls'), clsOrd.map(c => c[0]), 'Todas', k => ESTADO.cls.get(k));
+  const dividido = FATTIPO !== 'tot';
+  $('#medL').disabled = !ESTADO.temLiq || dividido; $('#medB').disabled = dividido;
+  const ativoM = dividido ? 'b' : FATMED;
+  $('#medL').classList.toggle('ativo', ativoM === 'l'); $('#medB').classList.toggle('ativo', ativoM === 'b');
+  $('#medL').setAttribute('aria-pressed', ativoM === 'l'); $('#medB').setAttribute('aria-pressed', ativoM === 'b');
+  for (const [id, v] of [['visV', 'val'], ['visD', 'var']]) { $('#' + id).classList.toggle('ativo', FATVIS === v); $('#' + id).setAttribute('aria-pressed', FATVIS === v); }
+  for (const [id, v] of [['tipT', 'tot'], ['tipD', 'dir'], ['tipI', 'ind']]) { $('#' + id).classList.toggle('ativo', FATTIPO === v); $('#' + id).setAttribute('aria-pressed', FATTIPO === v); }
+  $('#notaFat').textContent = FATTIPO === 'dir' ? 'Faturamento direto (bruto): colunas diretas de água e esgoto nas classes Contas de Água e Contas de Esgoto.'
+    : FATTIPO === 'ind' ? 'Faturamento indireto (bruto): colunas indiretas de água e esgoto, em todas as classes (ligações, religações, cortes, sanções e outras).'
+    : FATMED === 'l' ? 'Medida: faturamento total líquido (R__Faturamento_total_liquido, já com cancelamentos).' : 'Medida: faturamento bruto (direto nas classes Contas de Água e Esgoto, mais indireto de água e esgoto).';
+  const R = resumoFat(), T = { ger: 0, aud: 0, aj: 0, n: 0 }; R.forEach(o => { T.ger += o.ger; T.aud += o.aud; T.aj += o.aj; T.n += o.n; });
+  $('#kpisFat').innerHTML = [
+    ['Faturamento geral', fMoeda(T.ger), FATTIPO === 'dir' ? 'Só o direto' : FATTIPO === 'ind' ? 'Só o indireto' : 'Tudo o que foi faturado', '', ''],
+    ['Visão auditoria hoje', fMoeda(T.aud), fPct(T.aud, T.ger) + ' do geral, só Ativa Faturando e Cortada', '', ''],
+    ['Ajuste do SAC', fMoeda(T.aj), fInt(T.n) + ' faturamento(s) de matrículas que pagaram', 'neg', 'drill'],
+    ['Visão auditoria corrigida', fMoeda(T.aud + T.aj), fPct(T.aud + T.aj, T.ger) + ' do geral', '', ''],
+    ['Fora da auditoria depois do ajuste', fMoeda(T.ger - T.aud - T.aj), 'Ainda sem pagamento ou sem situação', '', '']
+  ].map(k => '<div class="kpi ' + k[3] + ' ' + k[4] + '"' + (k[4] ? ' role="button" tabindex="0" data-t="fat" data-k="" data-m="ajuste" title="Ver matrículas do ajuste"' : '') + '><div class="rot">' + k[0] + '</div><div class="val">' + k[1] + '</div><div class="sub">' + k[2] + '</div></div>').join('');
+  if (FATVIS === 'var') return renderVariacao();
+  const lin = (nome, o, cls, k) => '<tr class="' + cls + '"><td>' + nome + '</td><td class="n">' + fMoeda(o.ger) + '</td><td class="n">' + fMoeda(o.aud) + '</td><td class="n">' + fPct(o.aud, o.ger) + '</td><td class="n drill" role="button" tabindex="0" data-t="fat" data-k="' + k + '" data-m="ajuste" title="Ver matrículas do ajuste">' + fMoeda(o.aj) + '</td><td class="n">' + fMoeda(o.aud + o.aj) + '</td><td class="n">' + fPct(o.aud + o.aj, o.ger) + '</td></tr>';
+  $('#tabFat').innerHTML = '<thead><tr><th>Mês</th><th class="n">Faturamento geral</th><th class="n">Visão auditoria hoje</th><th class="n">% do geral</th><th class="n">Ajuste do SAC</th><th class="n">Visão auditoria corrigida</th><th class="n">% do geral</th></tr></thead><tbody>' +
+    R.map(o => lin(labelYm(o.ym), o, '', o.ym)).join('') + lin('Total', T, 'linha-total', '') + '</tbody>';
+}
+$('#visV').onclick = () => { FATVIS = 'val'; renderFat(); }; $('#visD').onclick = () => { FATVIS = 'var'; renderFat(); };
+$('#medL').onclick = () => { if (ESTADO.temLiq) { FATMED = 'l'; renderFat(); } };
+$('#tipT').onclick = () => { FATTIPO = 'tot'; renderFat(); }; $('#tipD').onclick = () => { FATTIPO = 'dir'; renderFat(); }; $('#tipI').onclick = () => { FATTIPO = 'ind'; renderFat(); };
+$('#medB').onclick = () => { FATMED = 'b'; renderFat(); };
+$('#fCls').onchange = () => renderFat();
+function abrirDrillAjuste(ym) {
+  const rows = ajusteFiltrado().filter(x => !ym || x.ym === ym);
+  DRILL = { rows, todos: false, modo: 'ajuste', grupo: ym ? labelYm(ym) : 'Todos os meses', metrica: 'Ajuste do SAC' };
+  $('#drillSub').textContent = DRILL.grupo; $('#drillBusca').value = '';
+  $('#drillFundo').classList.remove('oculto'); $('#drill').classList.remove('oculto');
+  desenharDrill(); $('#drillFechar').focus();
+}
+function desenharAjuste() {
+  const rows = drillFiltrado(), lim = DRILL.todos ? rows.length : 100, k = CHAVES[medida()][2];
+  const soma = rows.reduce((a, x) => a + x[k], 0);
+  $('#drillTitulo').textContent = 'Ajuste do SAC: ' + fMoeda(soma);
+  $('#drillTab').innerHTML = '<thead><tr><th>Matrícula</th><th>Subcategoria</th><th>Cidade</th><th>Sup</th><th>Mês do faturamento</th><th>1º pagamento</th><th>Situação na base</th><th class="n">Valor do ajuste</th></tr></thead><tbody>' +
+    rows.slice(0, lim).map(x => '<tr><td>' + x.mat + '</td><td>' + esc(subDe(x.mat) || '-') + '</td><td>' + esc(x.cidade) + '</td><td>' + esc(x.sup) + '</td><td>' + labelYm(x.ym) + '</td><td>' + labelYm(x.payYm) + '</td><td>' + esc(x.sit || '-') + '</td><td class="n">' + fMoeda(x[k]) + '</td></tr>').join('') + '</tbody>';
+  $('#drillCont').textContent = fInt(rows.length) + ' de ' + fInt(DRILL.rows.length);
+  const mais = $('#drillMais'); mais.classList.toggle('oculto', rows.length <= 100);
+  mais.textContent = DRILL.todos ? 'Mostrar só as 100 primeiras' : 'Mostrar todas (' + fInt(rows.length) + ')';
+}
+
+/* ---------- drill-down: clicar num número abre as matrículas no painel lateral ---------- */
+const METRICAS = {
+  impl: ['Implantadas', x => true],
+  bill: ['Faturadas', x => x.bill],
+  pagou: ['Pagaram', x => !!x.payYm],
+  sac: ['Pagaram e já no SAC', x => x.cat === 'sac'],
+  deveria: ['Deveriam estar no SAC', x => x.cat === 'fora' || x.cat === 'semfat'],
+  np: ['Não pagaram', x => x.cat === 'np']
+};
+const ROT_CAT = { sac: 'Pagou e está no SAC', fora: 'Pagou, base sem Ativa Faturando/Cortada', semfat: 'Pagou, sem linha no faturamento', np: 'Não pagou' };
+let DRILL = { rows: [], titulo: '', todos: false };
+/* drill genérico: qualquer número guarda a lista de matrículas (linhas de ESTADO.LIN) que o compõem */
+const GEN = new Map();
+function genAttr(id, spec) { GEN.set(id, spec); return ' drill" role="button" tabindex="0" data-m="gen" data-k="' + id + '" title="Ver matrículas'; }
+function genCel(id, txt, spec, cls) { return '<td class="n ' + (cls || '') + genAttr(id, spec) + '">' + txt + '</td>'; }
+function abrirGen(spec) {
+  if (!spec) return;
+  const rows = spec.valor ? [...spec.rows].sort((a, b) => spec.valor(b) - spec.valor(a)) : spec.rows;
+  DRILL = { rows, todos: false, modo: 'gen', spec, grupo: spec.grupo, metrica: spec.titulo };
+  $('#drillSub').textContent = spec.grupo; $('#drillBusca').value = '';
+  $('#drillFundo').classList.remove('oculto'); $('#drill').classList.remove('oculto');
+  desenharDrill(); $('#drillFechar').focus();
+}
+function desenharGen() {
+  const sp = DRILL.spec, rows = drillFiltrado(), lim = DRILL.todos ? rows.length : 100;
+  $('#drillTitulo').textContent = sp.titulo + ' (' + fInt(DRILL.rows.length) + ')' + (sp.valor ? ': ' + fMoeda(DRILL.rows.reduce((a, x) => a + sp.valor(x), 0)) : '');
+  const ext = sp.cols || [];
+  $('#drillTab').innerHTML = '<thead><tr><th>Matrícula</th><th>Subcategoria</th><th>Cidade</th><th>Sup</th><th>Implantação</th><th>1º fat. direto água</th><th>1º pagamento</th><th>Último contrato pagou?</th><th>Situação na base</th>' + ext.map(c => '<th' + (c[2] ? ' class="n"' : '') + '>' + esc(c[0]) + '</th>').join('') + (sp.valor ? '<th class="n">' + esc(sp.valorRot) + '</th>' : '') + '</tr></thead><tbody>' +
+    rows.slice(0, lim).map(x => '<tr><td>' + x.mat + '</td><td>' + esc(subDe(x.mat) || '-') + '</td><td>' + esc(x.cidade) + '</td><td>' + esc(x.sup) + '</td><td>' + (x.data ? x.data.slice(8, 10) + '/' + x.data.slice(5, 7) + '/' + x.data.slice(0, 4) : labelYm(x.ym)) + '</td><td>' + (x.dirYm ? labelYm(x.dirYm) : '-') + '</td><td>' + (x.payYm ? labelYm(x.payYm) : '-') + '</td><td>' + esc(x.pagUlt || '-') + '</td><td>' + esc(x.sitAtual || '-') + '</td>' + ext.map(c => '<td' + (c[2] ? ' class="n">' + fMoeda(c[1](x)) : '>' + esc(c[1](x) || '-')) + '</td>').join('') + (sp.valor ? '<td class="n">' + fMoeda(sp.valor(x)) + '</td>' : '') + '</tr>').join('') + '</tbody>';
+  $('#drillCont').textContent = fInt(rows.length) + ' de ' + fInt(DRILL.rows.length);
+  const mais = $('#drillMais'); mais.classList.toggle('oculto', rows.length <= 100);
+  mais.textContent = DRILL.todos ? 'Mostrar só as 100 primeiras' : 'Mostrar todas (' + fInt(rows.length) + ')';
+}
+function linhasDrill(t, k, m) {
+  return filtrado().filter(x => (t === 'tot' || (t === 'mes' ? x.ym === k : (x.sup || '(sem sup)') === k)) && METRICAS[m][1](x));
+}
+function abrirDrill(t, k, m) {
+  if (m === 'ajuste') return abrirDrillAjuste(k);
+  if (m === 'gen') return abrirGen(GEN.get(k));
+  const rows = linhasDrill(t, k, m);
+  const grupo = t === 'tot' ? 'Todos os meses e superintendências' : (t === 'mes' ? labelYm(k) : k);
+  DRILL = { rows, todos: false, grupo, metrica: METRICAS[m][0] };
+  $('#drillSub').textContent = grupo; $('#drillTitulo').textContent = METRICAS[m][0] + ' (' + fInt(rows.length) + ')';
+  $('#drillBusca').value = '';
+  $('#drillFundo').classList.remove('oculto'); $('#drill').classList.remove('oculto');
+  desenharDrill(); $('#drillFechar').focus();
+}
+function fecharDrill() { $('#drillFundo').classList.add('oculto'); $('#drill').classList.add('oculto'); }
+function drillFiltrado() {
+  const q = norm($('#drillBusca').value); if (!q) return DRILL.rows;
+  return DRILL.rows.filter(x => x.mat.includes(q) || norm(x.cidade).includes(q) || norm(subDe(x.mat)).includes(q));
+}
+function desenharDrill() {
+  if (DRILL.modo === 'ajuste') return desenharAjuste();
+  if (DRILL.modo === 'exec') return desenharExec();
+  if (DRILL.modo === 'gen') return desenharGen();
+  const rows = drillFiltrado(), lim = DRILL.todos ? rows.length : 100;
+  $('#drillTab').innerHTML = '<thead><tr><th>Matrícula</th><th>Subcategoria</th><th>Cidade</th><th>Sup</th><th>Implantação</th><th class="n">Valor faturado</th><th>1º pagamento</th><th>Situação na base</th><th>Classificação</th></tr></thead><tbody>' +
+    rows.slice(0, lim).map(x => '<tr><td>' + x.mat + '</td><td>' + esc(subDe(x.mat) || '-') + '</td><td>' + esc(x.cidade) + '</td><td>' + esc(x.sup) + '</td><td>' + labelYm(x.ym) + '</td><td class="n">' + (x.bill ? fMoeda(x.valor) : '-') + '</td><td>' + (x.payYm ? labelYm(x.payYm) : '-') + '</td><td>' + esc(x.sitAtual || '-') + '</td><td>' + ROT_CAT[x.cat] + '</td></tr>').join('') + '</tbody>';
+  $('#drillCont').textContent = fInt(rows.length) + ' de ' + fInt(DRILL.rows.length);
+  const mais = $('#drillMais'); mais.classList.toggle('oculto', rows.length <= 100);
+  mais.textContent = DRILL.todos ? 'Mostrar só as 100 primeiras' : 'Mostrar todas (' + fInt(rows.length) + ')';
+}
+$('#drillBusca').oninput = desenharDrill;
+$('#drillMais').onclick = () => { DRILL.todos = !DRILL.todos; desenharDrill(); };
+$('#drillFechar').onclick = fecharDrill; $('#drillFundo').onclick = fecharDrill;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#drill').classList.contains('oculto')) fecharDrill(); });
+$('#drillCsv').onclick = () => {
+  const rows = drillFiltrado(), cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  if (DRILL.modo === 'gen') {
+    const sp = DRILL.spec, dBr = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
+    const csv = ['Matrícula;Subcategoria;Cidade;Sup;Data da implantação;Mês da implantação;1º faturamento direto água;1º pagamento;Último contrato (SEQ_RESPONSAVEL);Arrecadação do último contrato;Situação na base' + (sp.cols || []).map(c => ';' + c[0]).join('') + (sp.valor ? ';' + sp.valorRot : '')].concat(rows.map(x =>
+      [cel(x.mat), cel(subDe(x.mat)), cel(x.cidade), cel(x.sup), dBr(x.data), labelYm(x.ym), x.dirYm ? labelYm(x.dirYm) : '', x.payYm ? labelYm(x.payYm) : '', cel(x.ultC), cel(x.pagUlt), cel(x.sitAtual)].concat((sp.cols || []).map(c => c[2] ? c[1](x).toFixed(2).replace('.', ',') : cel(c[1](x)))).concat(sp.valor ? [sp.valor(x).toFixed(2).replace('.', ',')] : []).join(';'))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'sac_' + norm(sp.titulo + '_' + sp.grupo).replace(/\W+/g, '_') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
+  }
+  if (DRILL.modo === 'exec') {
+    const csv = ['Matrícula;Subcategoria;Cidade;Sup;Implantação;1º pagamento;Situação no mês do faturamento;Faturado no mês'].concat(rows.map(x => [cel(x.mat), cel(subDe(x.mat)), cel(x.cidade), cel(x.sup), labelYm(x.ym), labelYm(x.payYm), cel(x.sit), x.v.toFixed(2).replace('.', ',')].join(';'))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'sac_fora_da_auditoria_' + norm(DRILL.grupo).replace(/\W+/g, '_') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
+  }
+  if (DRILL.modo === 'ajuste') {
+    const k = CHAVES[medida()][2];
+    const csv = ['Matrícula;Subcategoria;Cidade;Sup;Mês do faturamento;1º pagamento;Situação na base;Valor do ajuste'].concat(rows.map(x => [cel(x.mat), cel(subDe(x.mat)), cel(x.cidade), cel(x.sup), labelYm(x.ym), labelYm(x.payYm), cel(x.sit), x[k].toFixed(2).replace('.', ',')].join(';'))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'sac_ajuste_' + norm(DRILL.grupo).replace(/\W+/g, '_') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return;
+  }
+  const csv = ['Matrícula;Subcategoria;Cidade;Sup;Implantação;Valor faturado;1º pagamento;Situação na base;Classificação'].concat(rows.map(x =>
+    [cel(x.mat), cel(subDe(x.mat)), cel(x.cidade), cel(x.sup), labelYm(x.ym), x.bill ? x.valor.toFixed(2).replace('.', ',') : '', x.payYm ? labelYm(x.payYm) : '', cel(x.sitAtual), cel(ROT_CAT[x.cat])].join(';'))).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'sac_' + norm(DRILL.metrica).replace(/\W+/g, '_') + '_' + norm(DRILL.grupo).replace(/\W+/g, '_') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+const clickDrill = e => { const c = e.target.closest('.drill'); if (c && c.dataset.m) abrirDrill(c.dataset.t, c.dataset.k, c.dataset.m); };
+document.addEventListener('click', clickDrill);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('drill')) { e.preventDefault(); clickDrill(e); } });
+$('#btnMais').onclick = () => { tudo = !tudo; aplicar(); };
+['fMes', 'fSup', 'fCid'].forEach(i => $('#' + i).onchange = aplicar);
+
+/* ---------- download das bases compiladas ---------- */
+$('#btnBaixarAnalitico').onclick = async () => {
+  const b = $('#btnBaixarAnalitico'); b.disabled = true; b.textContent = 'Gerando...';
+  try { await baixarXlsx([abaMatriculas('Matrículas (todas)', ESTADO.LIN), ANALITICO_GRAF.grafCoorteFat(), ANALITICO_GRAF.grafCoorte(), ANALITICO_GRAF.grafLag()], 'sac_analitico_por_matricula'); }
+  catch (e) { alert('Não foi possível gerar o arquivo: ' + e.message); }
+  b.disabled = false; b.textContent = 'Baixar analítico por matrícula (.xlsx)';
+};
+$('#btnBaixarQuadros').onclick = async () => {
+  const b = $('#btnBaixarQuadros'); b.disabled = true; b.textContent = 'Gerando...';
+  try {
+    const z = new JSZip(), usados = new Map();
+    // abre as abas uma vez para todos os quadros estarem desenhados com os filtros atuais
+    for (const c of quadrosComDados()) { const l = linhasQuadro(c); let n = nomeArq(l[0][0]); const k = (usados.get(n) || 0) + 1; usados.set(n, k); if (k > 1) n += '_' + k; z.file(n + '.csv', csvLinhas(l)); }
+    baixarBlob(await z.generateAsync({ type: 'blob', compression: 'DEFLATE' }), 'sac_tabelas_e_graficos_' + new Date().toISOString().slice(0, 10) + '.zip');
+  } catch (e) { alert('Não foi possível gerar o arquivo: ' + e.message); }
+  b.disabled = false; b.textContent = 'Baixar tabelas e gráficos (.zip)';
+};
+$('#btnBaixarBases').onclick = () => {
+  const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', num = v => (Number(v) || 0).toFixed(2).replace('.', ','), ym = v => v ? labelYm(v) : '';
+  const dBr = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '', cap = t => t.replace(/^./, c => c.toUpperCase());
+  const sac = new Set(CONFIG.situacoesSac), CAT = { sac: 'Pagou e está no SAC', fora: 'Pagou, base sem Ativa Faturando/Cortada', semfat: 'Pagou, sem linha no faturamento', np: 'Não pagou' };
+  const aj = new Map(); for (const x of ESTADO.AJ) { let o = aj.get(x.mat); if (!o) { o = { b: 0, da: 0, ia: 0, n: 0 }; aj.set(x.mat, o); } o.b += x.b; o.da += x.da; o.ia += x.ia; o.n++; }
+  const cab = ['Matrícula', 'Subcategoria', 'Cidade', 'Superintendência', 'Data da implantação (1ª OS)', 'Mês da implantação', 'Qtde OS', 'Economias',
+    'Faturada (ligação de água)', 'Valor da ligação (indireto água)', 'Mês do 1º faturamento da ligação', 'Mês do 1º faturamento direto de água', 'Meses até o 1º faturamento direto de água',
+    'Pagou', 'Mês do 1º pagamento', 'Meses até o 1º pagamento', 'Último contrato (SEQ_RESPONSAVEL)', 'Contrato(s) que pagaram', 'Arrecadação do último contrato', 'Mês do 1º pagamento no último contrato', 'Situação mais recente na base', 'Classificação SAC (aba Resumo)',
+    'Mês de referência (mês seguinte)', 'Pagou até a referência', 'Situação no mês de referência', 'Etapa no resumo executivo',
+    'Ref.: direta água', 'Ref.: direta esgoto', 'Ref.: indireta água', 'Ref.: indireta esgoto', 'Ref.: faturamento total', 'Ref.: na auditoria (Ativa Faturando/Cortada)', 'Ref.: fora da auditoria',
+    'Faturamento total (todos os meses)', 'Ajuste do SAC total (todos os meses)', 'Ajuste do SAC: direta água', 'Ajuste do SAC: indireta água', 'Meses no ajuste do SAC'];
+  const linhas = ESTADO.LIN.map(x => {
+    const R = proxYm(x.ym), ss = x.sts && x.sts.get(R), mm = x.mes && x.mes.get(R), pagouRef = !!x.payYm && x.payYm <= R;
+    const noSac = !!ss && [...ss].some(t => sac.has(t)), etapa = !pagouRef ? 'Não pagou até a referência' : noSac ? 'Pagou e está como Ativa Faturando ou Cortada' : 'Pagou e está fora da auditoria';
+    const k4 = ['da', 'de', 'ia', 'ie'], ref = k4.map(k => mm ? mm.ok[k] + mm.nok[k] : 0), refOk = mm ? k4.reduce((a, k) => a + mm.ok[k], 0) : 0, refNok = mm ? k4.reduce((a, k) => a + mm.nok[k], 0) : 0;
+    let tot = 0; if (x.mes) for (const v of x.mes.values()) for (const k of k4) tot += v.ok[k] + v.nok[k];
+    const a = aj.get(x.mat) || { b: 0, da: 0, ia: 0, n: 0 };
+    return [cel(x.mat), cel(subDe(x.mat)), cel(x.cidade), cel(x.sup), dBr(x.data), ym(x.ym), x.nOS || 0, x.eco || 0,
+      x.bill ? 'Sim' : 'Não', num(x.valor), ym(x.billYm), ym(x.dirYm), x.dirYm ? difMes(x.ym, x.dirYm) : '',
+      x.payYm ? 'Sim' : 'Não', ym(x.payYm), x.payYm ? difMes(x.ym, x.payYm) : '', cel(x.ultC), cel(x.contrPag), cel(x.pagUlt), ym(x.payUltYm), cel(x.sitAtual), cel(CAT[x.cat]),
+      ym(R), pagouRef ? 'Sim' : 'Não', cel(ss ? [...ss].map(cap).join(', ') : ''), cel(etapa),
+      ...ref.map(num), num(refOk + refNok), num(refOk), num(refNok), num(tot), num(a.b), num(a.da), num(a.ia), a.n].join(';');
+  });
+  const csv = '﻿' + [cab.join(';')].concat(linhas).join('\r\n');
+  const el = document.createElement('a'); el.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  el.download = 'sac_base_compilada_' + new Date().toISOString().slice(0, 10) + '.csv'; el.click(); setTimeout(() => URL.revokeObjectURL(el.href), 4000);
+};
+$('#btnCsv').onclick = () => {
+  const cat = { fora: 'Base sem Ativa Faturando/Cortada', semfat: 'Sem linha na base de faturamento' };
+  const rows = filtrado().filter(x => x.cat === 'fora' || x.cat === 'semfat');
+  const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = ['Matrícula;Subcategoria;Cidade;Sup;Implantação;1º pagamento;Último contrato (SEQ_RESPONSAVEL);Contrato(s) que pagaram;Arrecadação do último contrato;Valor faturado;Situação atual;Motivo'].concat(rows.map(x =>
+    [cel(x.mat), cel(subDe(x.mat)), cel(x.cidade), cel(x.sup), labelYm(x.ym), labelYm(x.payYm), cel(x.ultC), cel(x.contrPag), cel(x.pagUlt), String(x.valor.toFixed(2)).replace('.', ','), cel(x.sitAtual), cel(cat[x.cat])].join(';'))).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'sac_fora_do_sac.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* =====================================================================
+   CONEXÃO COM A PASTA (mesmo método do DRE)
+   ===================================================================== */
+const idb = {
+  open() { return new Promise((res, rej) => { const r = indexedDB.open('sacu', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async get(k) { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } },
+  async set(k, v) { try { const db = await this.open(); await new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; }); } catch (e) {} }
+};
+async function coletar(handle, depth = 0) {
+  const out = [];
+  for await (const [name, h] of handle.entries()) {
+    if (h.kind === 'file' && /\.(xlsx|xlsm|csv|xls|xlsb)$/i.test(name) && !name.startsWith('~$')) out.push(await h.getFile());
+    else if (h.kind === 'directory' && depth < 5) out.push(...await coletar(h, depth + 1));
+  }
+  return out;
+}
+/* pasta da arrecadação: só CSV/TXT, sem as subpastas Duplicidades e One Page, sem cópias (mesmo nome, tamanho e data) */
+async function coletarArr(handle, depth = 0, vistos = new Set()) {
+  const out = [];
+  for await (const [name, h] of handle.entries()) {
+    if (h.kind === 'file' && /\.(csv|txt)$/i.test(name) && !name.startsWith('~$')) {
+      const f = await h.getFile(), k = f.name + '|' + f.size + '|' + f.lastModified;
+      if (!vistos.has(k)) { vistos.add(k); out.push(f); }
+    } else if (h.kind === 'directory' && depth < 6 && !/duplicidad|one ?page/i.test(norm(name))) out.push(...await coletarArr(h, depth + 1, vistos));
+  }
+  return out;
+}
+let arrHandle = null;
+async function permitir(h) { return (await h.queryPermission({ mode: 'read' })) === 'granted' || (await h.requestPermission({ mode: 'read' })) === 'granted'; }
+async function lerTudo() {
+  const a = dirHandle ? await coletar(dirHandle) : [];
+  const b = arrHandle ? await coletarArr(arrHandle) : [];
+  return a.concat(b);
+}
+function marcarArr() { const b = $('#btnPastaArr'); b.textContent = arrHandle ? '📁 Arrecadação: ' + arrHandle.name : '📁 Pasta da arrecadação'; }
+async function escolherPasta() {
+  if (window.showDirectoryPicker) {
+    try { dirHandle = await window.showDirectoryPicker({ mode: 'read' }); await idb.set('dir', dirHandle); $('#btnReload').hidden = false; if (arrHandle && !(await permitir(arrHandle))) arrHandle = null; await processar(await lerTudo()); }
+    catch (e) { if (e.name !== 'AbortError') setStatus('Erro ao abrir a pasta: ' + e.message, true); }
+  } else $('#fileFallback').click();
+}
+async function atualizar() {
+  if (!dirHandle) return escolherPasta();
+  try {
+    if (!(await permitir(dirHandle))) return setStatus('Permissão de leitura negada.', true);
+    if (arrHandle && !(await permitir(arrHandle))) { arrHandle = null; marcarArr(); }
+    await processar(await lerTudo());
+  } catch (e) { setStatus('Erro ao atualizar: ' + e.message, true); }
+}
+$('#btnPasta').onclick = escolherPasta;
+$('#btnPastaArr').onclick = async () => {
+  if (!window.showDirectoryPicker) return setStatus('Este navegador não permite escolher a pasta da arrecadação. Use o Chrome ou o Edge.', true);
+  try {
+    arrHandle = await window.showDirectoryPicker({ mode: 'read', id: 'sac-arrecadacao' }); await idb.set('dirArr', arrHandle); marcarArr();
+    if (dirHandle && !(await permitir(dirHandle))) return setStatus('Pasta da arrecadação conectada. Clique em <b>Atualizar</b> para ler as duas pastas.');
+    if (dirHandle) await processar(await lerTudo());
+    else setStatus('Pasta da arrecadação conectada. Agora conecte a pasta com implantações e faturamento.');
+  } catch (e) { if (e.name !== 'AbortError') setStatus('Erro ao abrir a pasta da arrecadação: ' + e.message, true); }
+};
+$('#btnReload').onclick = atualizar;
+const soXlsx = e => Array.from(e.target.files).filter(f => /\.(xlsx|xlsm|csv|xls|xlsb)$/i.test(f.name) && !f.name.startsWith('~$'));
+$('#fileFallback').onchange = async e => { await processar(soXlsx(e)); e.target.value = ''; };
+$('#fileArquivos').onchange = async e => { await processar(soXlsx(e)); e.target.value = ''; };
+
+document.querySelector('.nav').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === t));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('ativo', v.id === 'view-' + t.dataset.view));
+});
+document.querySelectorAll('.tabela-wrap').forEach(wrap => {
+  let down = false, x0 = 0, sl = 0;
+  wrap.addEventListener('mousedown', e => { down = true; wrap.classList.add('grabbing'); x0 = e.pageX - wrap.offsetLeft; sl = wrap.scrollLeft; });
+  ['mouseleave', 'mouseup'].forEach(ev => wrap.addEventListener(ev, () => { down = false; wrap.classList.remove('grabbing'); }));
+  wrap.addEventListener('mousemove', e => { if (!down) return; e.preventDefault(); wrap.scrollLeft = sl - (e.pageX - wrap.offsetLeft - x0) * 1.5; });
+});
+
+botoesDownload();
+(async function init() {
+  if (!window.showDirectoryPicker) return;
+  const ha = await idb.get('dirArr'); if (ha) { arrHandle = ha; marcarArr(); }
+  const h = await idb.get('dir');
+  if (!h) return;
+  dirHandle = h; $('#btnReload').hidden = false;
+  try {
+    if ((await h.queryPermission({ mode: 'read' })) === 'granted' && (!ha || (await ha.queryPermission({ mode: 'read' })) === 'granted')) await processar(await lerTudo());
+    else setStatus('Pasta anterior encontrada. Clique em <b>Atualizar</b> para reconectar.');
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

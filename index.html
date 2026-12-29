@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Águas do Rio — Central de Links</title>
+<link rel="icon" type="image/svg+xml" href="icone-dre.svg?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="icone-dre-32.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="icone-dre-180.png?v=1">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    /* Plano de fundo: a imagem preenche a tela e fica ancorada no canto superior esquerdo,
+       onde está a logo (ocupa ~27% da largura e ~18% da altura da imagem). */
+    background-color: #00264a;
+    background-image: url('Gemini_Generated_Image_.jpeg');
+    background-size: cover;
+    background-position: left top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+
+  /* Telas baixas (celular deitado, janelas curtas): reserva a faixa da logo para o cartão não cobri-la */
+  @media (max-height: 760px) {
+    body { padding-top: 21vh; }
+  }
+
+  /* Telas em pé (celular): a imagem inteira na largura da tela — a logo nunca é cortada —
+     e o restante em azul-marinho, com degradê na emenda. */
+  @media (max-aspect-ratio: 3/4) {
+    body {
+      background-image:
+        linear-gradient(to bottom, rgba(0,38,74,0) calc(55.8vw - 16vw), #00264a 55.8vw),
+        url('Gemini_Generated_Image_.jpeg');
+      background-size: 100% 100%, 100% auto;
+      background-position: left top, left top;
+      background-attachment: scroll;
+    }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    max-width: 440px;
+    width: 90%;
+    padding: 44px 40px;
+    border-radius: 28px;
+    background: rgba(16,40,64,0.62);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.45);
+    text-align: center;
+    animation: aparecer 0.8s ease-out;
+  }
+
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .logo-texto {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #9fe1e7;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    color: #fff;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  p {
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 32px;
+  }
+
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 22px;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: 600;
+    background: linear-gradient(120deg, #176b9c, #16a5b8);
+    border: 1px solid rgba(255,255,255,0.18);
+    transition: all 0.25s ease;
+  }
+
+  .links a:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(120deg, #16a5b8, #1f8a70);
+    box-shadow: 0 12px 28px rgba(22,165,184,0.45);
+  }
+
+  .rodape {
+    margin-top: 28px;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.65);
+  }
+
+  @media(max-width: 480px) {
+    .card { padding: 36px 26px; }
+    h1 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <div class="logo-texto">💧 ÁGUAS DO RIO • BOOK EXECUTIVO</div>
+  <h1>Central de Links</h1>
+  <p>Acesse os materiais abaixo</p>
+  <nav class="links">
+    <a href="DRE_Unificado.html" onclick="this.href='DRE_Unificado.html?nc='+Date.now()">📊 DRE - Comercial</a>
+    <a href="https://raniere3000-tech.github.io/analise-faturamento-agua-esgoto/">💧 Previa de Faturamento</a>
+    <a href="SAC.html" onclick="this.href='SAC.html?nc='+Date.now()">🎧 SAC</a>
+  </nav>
+  <div class="rodape">&copy; 2026 Águas do Rio. Todos os direitos reservados. · Central V1</div>
+</main>
+
+</body>
+</html>
